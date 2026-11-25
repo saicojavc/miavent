@@ -28,6 +28,30 @@ class EventDetailScreen extends StatelessWidget {
     }
   }
 
+  Color _sourceColor(EventSource source) {
+    switch (source) {
+      case EventSource.eventbrite:
+        return AppColors.sourceEventbrite;
+      case EventSource.luma:
+        return AppColors.sourceLuma;
+      case EventSource.meetup:
+        return AppColors.sourceMeetup;
+      case EventSource.manual:
+        return AppColors.accentCyan;
+    }
+  }
+
+  String _formatFullDate(DateTime dt) {
+    const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+    final dayName = days[(dt.weekday - 1).clamp(0, 6)];
+    final monthName = months[(dt.month - 1).clamp(0, 11)];
+    final time = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+
+    return '$dayName, ${dt.day} de $monthName · $time hs';
+  }
+
   @override
   Widget build(BuildContext context) {
     double? distMiles;
@@ -40,224 +64,434 @@ class EventDetailScreen extends StatelessWidget {
       );
     }
 
+    final c1 = Color(event.gradientColors[0]);
+    final c2 = Color(event.gradientColors.length > 1 ? event.gradientColors[1] : event.gradientColors[0]);
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Detalle de evento'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Badges
-            Row(
-              children: [
-                if (event.isFree) ...[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.space2,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.badgeFreeBg,
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusSmall),
-                    ),
-                    child: const Text(
-                      'GRATIS',
-                      style: TextStyle(
-                        color: AppColors.badgeFreeText,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.space2),
-                ],
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.space2,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.badgeSourceBg,
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusSmall),
-                  ),
-                  child: Text(
-                    'Fuente: ${_formatSource(event.canonicalSource)}',
-                    style: const TextStyle(
-                      color: AppColors.badgeSourceText,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
+      backgroundColor: AppColors.background,
+      body: CustomScrollView(
+        slivers: [
+          // 1. SLIVER APP BAR CON HERO BANNER
+          SliverAppBar(
+            expandedHeight: 220,
+            pinned: true,
+            backgroundColor: AppColors.surfaceCard,
+            elevation: 0,
+            leading: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: CircleAvatar(
+                backgroundColor: const Color(0xAA0B0E14),
+                child: IconButton(
+                  icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: CircleAvatar(
+                  backgroundColor: const Color(0xAA0B0E14),
+                  child: IconButton(
+                    icon: const Icon(Icons.share_outlined, color: Colors.white, size: 19),
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Enlace copiado al portapapeles')),
+                      );
+                    },
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.space3),
+              ),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [c1, c2],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    // Gradiente inferior oscuro para suavizar transición
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.transparent,
+                              AppColors.background.withValues(alpha: 0.8),
+                              AppColors.background,
+                            ],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
+                        ),
+                      ),
+                    ),
 
-            // Título
-            Text(
-              event.title,
-              style: Theme.of(context).textTheme.headlineMedium,
+                    // Badges flotantes en el hero
+                    Positioned(
+                      left: AppSpacing.space4,
+                      bottom: AppSpacing.space4,
+                      child: Row(
+                        children: [
+                          if (event.isFree) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: AppColors.badgeFreeBg,
+                                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                                border: Border.all(color: AppColors.badgeFreeBorder),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.bolt, size: 13, color: AppColors.badgeFreeText),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    '100% GRATIS',
+                                    style: TextStyle(
+                                      color: AppColors.badgeFreeText,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.space2),
+                          ],
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: const Color(0xAA0B0E14),
+                              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                              border: Border.all(color: const Color(0x33FFFFFF)),
+                            ),
+                            child: Text(
+                              event.category.toUpperCase(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: AppSpacing.space4),
+          ),
 
-            // Cuadro de fecha y lugar
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.space4),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceCard,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
-                border: Border.all(color: AppColors.borderSubtle),
+          // 2. CONTENIDO PRINCIPAL
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.space4,
+                AppSpacing.space2,
+                AppSpacing.space4,
+                100, // Espacio para el botón flotante inferior
               ),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.schedule, size: 20, color: AppColors.accentPrimary),
-                      const SizedBox(width: AppSpacing.space3),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${event.startTime.day}/${event.startTime.month}/${event.startTime.year} a las ${event.startTime.hour.toString().padLeft(2, '0')}:${event.startTime.minute.toString().padLeft(2, '0')}',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                            if (event.endTime != null)
-                              Text(
-                                'Finaliza: ${event.endTime!.hour.toString().padLeft(2, '0')}:${event.endTime!.minute.toString().padLeft(2, '0')}',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                          ],
+                  // Título principal de gran peso
+                  Text(
+                    event.title,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w900,
                         ),
-                      ),
-                    ],
                   ),
-                  const Divider(height: AppSpacing.space6, color: AppColors.borderSubtle),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.place_outlined, size: 20, color: AppColors.accentPrimary),
-                      const SizedBox(width: AppSpacing.space3),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              event.venue.name,
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                            Text(
-                              event.venue.address,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            if (distMiles != null) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                'Aprox. a ${distMiles.toStringAsFixed(1)} millas de tu ubicación',
-                                style: const TextStyle(
-                                  color: AppColors.accentPrimary,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.space6),
+                  const SizedBox(height: AppSpacing.space4),
 
-            // Descripción editorial
-            Text(
-              'Sobre este evento',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.space2),
-            Text(
-              event.description,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: AppSpacing.space6),
-
-            // Fuentes deduplicadas
-            if (event.alternateSources.isNotEmpty) ...[
-              Text(
-                'Fuentes agregadas',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: AppSpacing.space2),
-              ...event.alternateSources.map((alt) => Container(
-                    margin: const EdgeInsets.only(bottom: AppSpacing.space2),
-                    padding: const EdgeInsets.all(AppSpacing.space3),
+                  // TARJETA DE FECHA Y HORA
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.space4),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceCard,
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusSmall),
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
                       border: Border.all(color: AppColors.borderSubtle),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.check_circle_outline, size: 16, color: AppColors.accentPrimary),
-                        const SizedBox(width: AppSpacing.space2),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.accentCoral.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
+                          ),
+                          child: const Icon(
+                            Icons.calendar_today_rounded,
+                            color: AppColors.accentCoral,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.space3),
                         Expanded(
-                          child: Text(
-                            '${_formatSource(alt.source)}: "${alt.originalTitle}" (${(alt.matchScore * 100).toInt()}% coincidencia)',
-                            style: Theme.of(context).textTheme.bodySmall,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _formatFullDate(event.startTime),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                event.endTime != null
+                                    ? 'Finaliza a las ${event.endTime!.hour.toString().padLeft(2, '0')}:${event.endTime!.minute.toString().padLeft(2, '0')} hs'
+                                    : 'Duración aprox. 3 horas',
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                  )),
-              const SizedBox(height: AppSpacing.space6),
-            ],
+                  ),
+                  const SizedBox(height: AppSpacing.space3),
 
-            // Botón principal de enlace a la fuente original (Mínimo 48dp de altura garantizado)
-            SizedBox(
-              width: double.infinity,
-              height: AppSpacing.minTouchTarget,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Abriendo enlace original en ${event.sourceUrl}'),
-                      duration: const Duration(seconds: 2),
+                  // TARJETA DE LUGAR Y DIRECCIÓN
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.space4),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceCard,
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                      border: Border.all(color: AppColors.borderSubtle),
                     ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.accentPrimary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.accentCyan.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
+                          ),
+                          child: const Icon(
+                            Icons.location_on_rounded,
+                            color: AppColors.accentCyan,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.space3),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                event.venue.name,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                event.venue.address,
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              if (distMiles != null) ...[
+                                const SizedBox(height: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceElevated,
+                                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                                  ),
+                                  child: Text(
+                                    'Aprox. a ${distMiles.toStringAsFixed(1)} millas de tu ubicación',
+                                    style: const TextStyle(
+                                      color: AppColors.accentCyan,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.space6),
+
+                  // DESCRIPCIÓN DEL EVENTO
+                  const Text(
+                    'Sobre esta experiencia',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.space2),
+                  Text(
+                    event.description,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 15,
+                      height: 1.6,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.space6),
+
+                  // FUENTES AGREGADAS / DEDUPLICACIÓN
+                  if (event.alternateSources.isNotEmpty) ...[
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.space4),
+                      decoration: BoxDecoration(
+                        color: AppColors.accentIndigo.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                        border: Border.all(
+                          color: AppColors.accentIndigo.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(Icons.auto_awesome_rounded, color: AppColors.accentIndigo, size: 18),
+                              SizedBox(width: 8),
+                              Text(
+                                'Detección inteligente de duplicados',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.space2),
+                          const Text(
+                            'Miavent identificó que este evento se anunció en múltiples plataformas y fusionó la información para ahorrarte tiempo:',
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                          ),
+                          const SizedBox(height: AppSpacing.space3),
+                          ...event.alternateSources.map((alt) => Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      decoration: BoxDecoration(
+                                        color: _sourceColor(alt.source),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        'Coincidencia con ${_formatSource(alt.source)}: "${alt.originalTitle}" (${(alt.matchScore * 100).toInt()}% match)',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.space6),
+                  ],
+
+                  // AVISO TRANSPARENTE
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(AppSpacing.space3),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceElevated,
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
+                      ),
+                      child: const Text(
+                        'Miavent agrega contenido público de la comunidad de Miami.\nLa reserva y control de cupos se realiza en el sitio oficial.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 11,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+
+      // 3. BOTÓN FLOTANTE INFERIOR DE ACCIÓN DIRECTA (56dp altura)
+      bottomSheet: Container(
+        padding: const EdgeInsets.all(AppSpacing.space4),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceCard.withValues(alpha: 0.95),
+          border: const Border(
+            top: BorderSide(color: AppColors.borderSubtle),
+          ),
+        ),
+        child: SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton(
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Abriendo evento en ${_formatSource(event.canonicalSource)}...'),
+                  backgroundColor: AppColors.surfaceElevated,
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.accentCoral,
+              foregroundColor: Colors.white,
+              elevation: 4,
+              shadowColor: AppColors.accentCoral.withValues(alpha: 0.4),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Reservar gratis en ${_formatSource(event.canonicalSource)}',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
                   ),
                 ),
-                icon: const Icon(Icons.open_in_new, size: 18),
-                label: Text(
-                  'Ver evento original en ${_formatSource(event.canonicalSource)}',
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
+                const SizedBox(width: 8),
+                const Icon(Icons.arrow_outward_rounded, size: 18),
+              ],
             ),
-            const SizedBox(height: AppSpacing.space3),
-            const Center(
-              child: Text(
-                'Miavent es un motor de descubrimiento público.\nEl registro y entradas pertenecen a la plataforma emisora.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.textMuted,
-                  fontSize: 11,
-                  height: 1.4,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

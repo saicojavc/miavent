@@ -15,10 +15,26 @@ class EventsFeedScreen extends StatefulWidget {
 }
 
 class _EventsFeedScreenState extends State<EventsFeedScreen> {
+  final TextEditingController _searchController = TextEditingController();
+
+  final List<Map<String, String>> _categories = const [
+    {'label': '🔥 Todos', 'val': 'Todos'},
+    {'label': '🌱 Mercados & Gastro', 'val': 'Mercados & Gastro'},
+    {'label': '💻 Tecnología & IA', 'val': 'Tecnología & IA'},
+    {'label': '🚀 Startups & Redes', 'val': 'Startups & Redes'},
+    {'label': '🎷 Música & Cultura', 'val': 'Música & Cultura'},
+  ];
+
   @override
   void initState() {
     super.initState();
     widget.controller.loadEvents();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -29,45 +45,217 @@ class _EventsFeedScreenState extends State<EventsFeedScreen> {
         final ctrl = widget.controller;
 
         return Scaffold(
-          appBar: AppBar(
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          backgroundColor: AppColors.background,
+          body: SafeArea(
+            child: Column(
               children: [
-                const Text('Miavent · Miami'),
-                Text(
-                  'Planes comunitarios cerca de ${ctrl.userLocationName}',
-                  style: Theme.of(context).textTheme.bodySmall,
+                if (ctrl.state == EventsFeedState.offline)
+                  const OfflineBannerView(),
+
+                // 1. CABECERA MODERNA CON MARCA Y ESTADO EN VIVO
+                _buildHeader(ctrl),
+
+                // 2. BARRA DE BÚSQUEDA INTERACTIVA
+                _buildSearchBar(ctrl),
+
+                // 3. CHIPS DE CATEGORÍAS (Scroll horizontal)
+                _buildCategoryChips(ctrl),
+
+                // 4. BANDA DE CONTROL DE RADIO Y PRECIO
+                _buildDistanceFilterBar(ctrl),
+
+                // 5. FEED DE TARJETAS
+                Expanded(
+                  child: _buildBody(ctrl),
                 ),
               ],
             ),
-            actions: [
-              IconButton(
-                tooltip: 'Actualizar',
-                icon: const Icon(Icons.refresh_rounded),
-                onPressed: () => ctrl.loadEvents(),
-              ),
-            ],
-          ),
-          body: Column(
-            children: [
-              if (ctrl.state == EventsFeedState.offline)
-                const OfflineBannerView(),
-
-              // Selector editorial de radio
-              _buildFilterBar(ctrl),
-
-              // Contenido según estado
-              Expanded(
-                child: _buildBody(ctrl),
-              ),
-            ],
           ),
         );
       },
     );
   }
 
-  Widget _buildFilterBar(EventsController ctrl) {
+  Widget _buildHeader(EventsController ctrl) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.space4,
+        AppSpacing.space4,
+        AppSpacing.space4,
+        AppSpacing.space2,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Text(
+                    'MIAVENT',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.space2),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [AppColors.accentCoral, AppColors.accentIndigo],
+                      ),
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusSmall),
+                    ),
+                    child: const Text(
+                      'MIAMI',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 3),
+              Row(
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: AppColors.badgeFreeText,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${ctrl.userLocationName} • ${ctrl.events.length} planes disponibles',
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+          // Botón de refresco estilizado
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.surfaceElevated,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              border: Border.all(color: AppColors.borderSubtle),
+            ),
+            child: IconButton(
+              tooltip: 'Actualizar eventos',
+              icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
+              onPressed: () => ctrl.loadEvents(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearchBar(EventsController ctrl) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.space4,
+        vertical: AppSpacing.space2,
+      ),
+      child: Container(
+        height: 48,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceInput,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+          border: Border.all(color: AppColors.borderSubtle),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space3),
+        child: Row(
+          children: [
+            const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 22),
+            const SizedBox(width: AppSpacing.space2),
+            Expanded(
+              child: TextField(
+                controller: _searchController,
+                onChanged: (val) => ctrl.setSearchQuery(val),
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: 'Buscar mercados, tech, música...',
+                  hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+                  border: InputBorder.none,
+                  isDense: true,
+                  suffixIcon: ctrl.searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
+                          onPressed: () {
+                            _searchController.clear();
+                            ctrl.setSearchQuery('');
+                          },
+                        )
+                      : null,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryChips(EventsController ctrl) {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+        scrollDirection: Axis.horizontal,
+        itemCount: _categories.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.space2),
+        itemBuilder: (context, index) {
+          final cat = _categories[index];
+          final val = cat['val']!;
+          final isSelected = (ctrl.selectedCategory == null && val == 'Todos') ||
+              ctrl.selectedCategory == val;
+
+          return Center(
+            child: InkWell(
+              onTap: () => ctrl.selectCategory(val == 'Todos' ? null : val),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.accentCoral : AppColors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                  border: Border.all(
+                    color: isSelected ? AppColors.accentCoral : AppColors.borderSubtle,
+                  ),
+                ),
+                child: Text(
+                  cat['label']!,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildDistanceFilterBar(EventsController ctrl) {
     final radii = [
       {'label': '2 mi', 'val': 2.0},
       {'label': '5 mi', 'val': 5.0},
@@ -76,81 +264,92 @@ class _EventsFeedScreenState extends State<EventsFeedScreen> {
     ];
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.space4,
+        AppSpacing.space2,
+        AppSpacing.space4,
+        AppSpacing.space3,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceDefault,
-        border: Border(
-          bottom: BorderSide(color: AppColors.borderSubtle, width: 1),
-        ),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            ...radii.map((r) {
-              final val = r['val'] as double?;
-              final isSelected = ctrl.radiusMiles == val;
+      child: Row(
+        children: [
+          // Radio en pills
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: radii.map((r) {
+                  final val = r['val'] as double?;
+                  final isSelected = ctrl.radiusMiles == val;
 
-              return Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.space2),
-                child: SizedBox(
-                  height: 36,
-                  child: FilterChip(
-                    label: Text(r['label'] as String),
-                    selected: isSelected,
-                    onSelected: (_) => ctrl.setRadius(val),
-                    backgroundColor: AppColors.surfaceCard,
-                    selectedColor: AppColors.accentPrimary.withValues(alpha: 0.15),
-                    labelStyle: TextStyle(
-                      color: isSelected
-                          ? AppColors.accentPrimary
-                          : AppColors.textPrimary,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      fontSize: 12,
-                    ),
-                    side: BorderSide(
-                      color: isSelected
-                          ? AppColors.accentPrimary
-                          : AppColors.borderSubtle,
-                    ),
-                    shape: RoundedRectangleBorder(
+                  return Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.space2),
+                    child: InkWell(
+                      onTap: () => ctrl.setRadius(val),
                       borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.surfaceElevated
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                          border: Border.all(
+                            color: isSelected
+                                ? AppColors.accentCyan
+                                : AppColors.borderSubtle,
+                          ),
+                        ),
+                        child: Text(
+                          r['label'] as String,
+                          style: TextStyle(
+                            color: isSelected ? AppColors.accentCyan : AppColors.textMuted,
+                            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              );
-            }),
-            const SizedBox(width: AppSpacing.space2),
-            SizedBox(
-              height: 36,
-              child: FilterChip(
-                label: const Text('Solo Gratis'),
-                selected: ctrl.freeOnly,
-                onSelected: (_) => ctrl.toggleFreeOnly(),
-                backgroundColor: AppColors.surfaceCard,
-                selectedColor: AppColors.badgeFreeBg,
-                labelStyle: TextStyle(
-                  color: ctrl.freeOnly
-                      ? AppColors.badgeFreeText
-                      : AppColors.textPrimary,
-                  fontWeight: ctrl.freeOnly ? FontWeight.w700 : FontWeight.w500,
-                  fontSize: 12,
-                ),
-                side: BorderSide(
-                  color: ctrl.freeOnly
-                      ? AppColors.badgeFreeText
-                      : AppColors.borderSubtle,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                ),
+                  );
+                }).toList(),
               ),
             ),
-          ],
-        ),
+          ),
+
+          // Switch Solo Gratis
+          InkWell(
+            onTap: () => ctrl.toggleFreeOnly(),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: ctrl.freeOnly ? AppColors.badgeFreeBg : AppColors.surfaceElevated,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                border: Border.all(
+                  color: ctrl.freeOnly ? AppColors.badgeFreeBorder : AppColors.borderSubtle,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.bolt_rounded,
+                    size: 13,
+                    color: ctrl.freeOnly ? AppColors.badgeFreeText : AppColors.textMuted,
+                  ),
+                  const SizedBox(width: 3),
+                  Text(
+                    'Solo Gratis',
+                    style: TextStyle(
+                      color: ctrl.freeOnly ? AppColors.badgeFreeText : AppColors.textMuted,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -176,12 +375,17 @@ class _EventsFeedScreenState extends State<EventsFeedScreen> {
       case EventsFeedState.offline:
         return RefreshIndicator(
           onRefresh: () => ctrl.loadEvents(),
-          color: AppColors.accentPrimary,
+          color: AppColors.accentCoral,
+          backgroundColor: AppColors.surfaceCard,
           child: ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.space4),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.space4,
+              0,
+              AppSpacing.space4,
+              AppSpacing.space6,
+            ),
             itemCount: ctrl.events.length,
-            separatorBuilder: (_, _) =>
-                const SizedBox(height: AppSpacing.space3),
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.space4),
             itemBuilder: (context, index) {
               final ev = ctrl.events[index];
               return EventCard(

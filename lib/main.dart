@@ -22,7 +22,7 @@ class MiaventApp extends StatelessWidget {
     return MaterialApp(
       title: 'Miavent · Eventos en Miami',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+      theme: AppTheme.darkMidnightTheme,
       home: ResponsiveContainer(
         child: EventsFeedScreen(controller: controller),
       ),
@@ -30,7 +30,7 @@ class MiaventApp extends StatelessWidget {
   }
 }
 
-/// Contenedor adaptativo: centra el contenido en Web/Desktop a ancho editorial (max 640px)
+/// Contenedor adaptativo: centra el contenido en Web/Desktop a ancho editorial moderno (max 600px)
 class ResponsiveContainer extends StatelessWidget {
   final Widget child;
 
@@ -40,10 +40,10 @@ class ResponsiveContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth > 640) {
+        if (constraints.maxWidth > 600) {
           return Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
+              constraints: const BoxConstraints(maxWidth: 600),
               child: Container(
                 decoration: const BoxDecoration(
                   border: Border.symmetric(

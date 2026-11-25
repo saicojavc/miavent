@@ -40,6 +40,8 @@ class Event {
   final String sourceUrl;
   final List<AlternateSource> alternateSources;
   final ReviewStatus reviewStatus;
+  final String category;
+  final List<int> gradientColors; // 2 colores ARGB para el hero banner
 
   const Event({
     required this.id,
@@ -54,6 +56,8 @@ class Event {
     required this.sourceUrl,
     this.alternateSources = const [],
     this.reviewStatus = ReviewStatus.approved,
+    this.category = 'Comunidad',
+    this.gradientColors = const [0xFF1E293B, 0xFF0F172A],
   });
 
   Event copyWith({
@@ -69,6 +73,8 @@ class Event {
     String? sourceUrl,
     List<AlternateSource>? alternateSources,
     ReviewStatus? reviewStatus,
+    String? category,
+    List<int>? gradientColors,
   }) {
     return Event(
       id: id ?? this.id,
@@ -83,6 +89,8 @@ class Event {
       sourceUrl: sourceUrl ?? this.sourceUrl,
       alternateSources: alternateSources ?? this.alternateSources,
       reviewStatus: reviewStatus ?? this.reviewStatus,
+      category: category ?? this.category,
+      gradientColors: gradientColors ?? this.gradientColors,
     );
   }
 }

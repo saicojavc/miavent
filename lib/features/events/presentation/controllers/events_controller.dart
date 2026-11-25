@@ -17,20 +17,27 @@ class EventsController with ChangeNotifier {
   EventsFeedState _state = EventsFeedState.initial;
   EventsFeedState get state => _state;
 
-  List<Event> _events = [];
-  List<Event> get events => _events;
+  List<Event> _allLoadedEvents = [];
+  List<Event> _filteredEvents = [];
+  List<Event> get events => _filteredEvents;
 
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
-  // Filtros
+  // Filtros interactivos
   double? _radiusMiles = 5.0; // 5 millas de radio por defecto (foco Kendall)
   double? get radiusMiles => _radiusMiles;
 
   bool _freeOnly = true;
   bool get freeOnly => _freeOnly;
 
-  // Ubicación del usuario (coordenadas de Kendall, Miami por defecto)
+  String _searchQuery = '';
+  String get searchQuery => _searchQuery;
+
+  String? _selectedCategory; // null = Todas las categorías
+  String? get selectedCategory => _selectedCategory;
+
+  // Ubicación del usuario (Kendall, Miami)
   double userLatitude = 25.6792;
   double userLongitude = -80.3178;
   String userLocationName = 'Kendall, Miami';
@@ -50,13 +57,36 @@ class EventsController with ChangeNotifier {
         freeOnly: _freeOnly,
       );
 
-      _events = result;
-      _state = _events.isEmpty ? EventsFeedState.empty : EventsFeedState.success;
+      _allLoadedEvents = result;
+      _applyClientFilters();
     } catch (e) {
       _errorMessage = 'Error al actualizar el feed de eventos locales.';
       _state = EventsFeedState.error;
+      notifyListeners();
+    }
+  }
+
+  void _applyClientFilters() {
+    var list = List<Event>.from(_allLoadedEvents);
+
+    // Filtro por categoría
+    if (_selectedCategory != null && _selectedCategory != 'Todos') {
+      list = list.where((e) => e.category == _selectedCategory).toList();
     }
 
+    // Filtro por búsqueda de texto en tiempo real
+    if (_searchQuery.trim().isNotEmpty) {
+      final query = _searchQuery.toLowerCase().trim();
+      list = list.where((e) {
+        return e.title.toLowerCase().contains(query) ||
+            e.description.toLowerCase().contains(query) ||
+            e.venue.name.toLowerCase().contains(query) ||
+            e.category.toLowerCase().contains(query);
+      }).toList();
+    }
+
+    _filteredEvents = list;
+    _state = _filteredEvents.isEmpty ? EventsFeedState.empty : EventsFeedState.success;
     notifyListeners();
   }
 
@@ -69,6 +99,20 @@ class EventsController with ChangeNotifier {
   void toggleFreeOnly() {
     _freeOnly = !_freeOnly;
     loadEvents();
+  }
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    _applyClientFilters();
+  }
+
+  void selectCategory(String? category) {
+    if (_selectedCategory == category) {
+      _selectedCategory = null;
+    } else {
+      _selectedCategory = category;
+    }
+    _applyClientFilters();
   }
 
   void simulateOffline() {

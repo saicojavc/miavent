@@ -29,7 +29,8 @@ consecuencia.
 | **Eventbrite API** | REST | OAuth2 | — | **la búsqueda pública está retirada desde dic-2019** | ❌ no hay endpoint de descubrimiento. Solo funciona con tu propia organización |
 | **Meetup API** | GraphQL | OAuth | **solo Meetup Pro** | grupos de pago | ❌ el REST antiguo está retirado; sin suscripción no hay acceso |
 | **Luma** | sin API pública | — | — | — | ❌ solo scraping de endpoints internos: frágil y contra sus términos |
-| **Calendarios de ciudad (Miami Beach, Coral Gables)** | HTML/ICS | ninguna | sí | actos municipales | ⚠ muchos son JS; hay que buscar el feed ICS real por municipio |
+| **Miami Beach `events.miamibeachfl.gov`** (WordPress + The Events Calendar) | **REST JSON** + ICS | ninguna | sí | **1.141 eventos**, 229 páginas | ✅ **segunda fuente**. Probado hoy: `HTTP 200`, `total: 1141`, `date_utc`, `timezone`, `cost`, `venue`, `categories`. ICS en `?ical=1` como respaldo |
+| Otros municipios (Coral Gables, Doral, Hialeah, Pinecrest) | HTML | ninguna | sí | variable | ⚠ probados sus `/wp-json/tribe/…`: 404/403. Usan otras plataformas; cada uno es un adaptador nuevo |
 | **PredictHQ** | REST | clave | **de pago** | agregado global | ❌ para más adelante, si hay ingresos |
 
 **La lectura estratégica**: los eventos comunitarios y gratuitos —que es tu diferencial— **no
@@ -37,6 +38,17 @@ están en las plataformas de ticketing**. Están en calendarios institucionales:
 bibliotecas, parques, centros comunitarios, iglesias. Esas fuentes son JSON/ICS abiertos, sin
 anti-bot y sin letra pequeña. Eventbrite y Luma son justo las que no puedes usar legalmente y
 las que menos te aportan.
+
+**Orden definitivo de integración** (corregido el 2026-11-25 tras probar las fuentes):
+1. FIU / Localist — `free` explícito, sin auth.
+2. Miami Beach — 1.141 eventos municipales, sin auth, con categorías.
+3. Biblioteca de Miami-Dade — tras resolver sus parámetros.
+4. Ticketmaster — solo para eventos con entrada; no como fuente principal.
+
+**Aviso medido**: las coordenadas son el punto flojo de estas fuentes. En una muestra de 20
+eventos de Miami Beach, solo **4 traían lat/lng**; en FIU muchos vienen con `geo` vacío. Hay que
+geocodificar la dirección o mantener una tabla de sedes conocidas. Sin coordenadas no hay filtro
+por distancia, que es tu diferencial.
 
 ## 3. Arquitectura que hay que construir
 

@@ -1,0 +1,36 @@
+id = "miavent-suscripcion"
+title = "Suscripción por correo dentro de la app"
+repo = "d:/Jorgito/Proyects/Miavent/miavent"
+depends_on = []
+
+# Ajusta si tu árbol difiere. El gate de propiedad falla si el agente toca algo fuera de aquí.
+files_owned = [
+  "lib/features/subscription/domain/email_validator.dart",
+  "lib/features/subscription/data/subscription_repository.dart",
+  "lib/features/subscription/presentation/subscribe_form.dart",
+  "test/email_validator_test.dart",
+  "test/subscribe_form_test.dart",
+]
+
+intent = """
+Que el usuario pueda dejar su correo dentro de la app y quedar suscrito con doble opt-in.
+La app solo llama a la función `subscribe`; no guarda el correo ni lo envía a ningún otro sitio.
+Formulario de un campo, con estados claros y sin bloquear la lectura de eventos.
+"""
+
+requirements = [
+  "EmailValidator rechaza vacio, sin @, sin dominio y dominios desechables conocidos; acepta +alias",
+  "SubscriptionRepository llama a la función callable 'subscribe' y mapea los errores a un enum con mensaje en espanol",
+  "SubscribeForm tiene 5 estados: idle, sending, success, alreadySubscribed, error; nunca lanza excepcion a la UI",
+  "El boton se deshabilita mientras envia y no permite doble envio",
+  "Enlace a la politica de privacidad visible bajo el campo",
+  "Los tests no hacen red: el repositorio se inyecta como interfaz y se usa un fake",
+  "flutter analyze limpio y flutter test verde",
+]
+
+[checks]
+commands = [
+  "flutter analyze",
+  "flutter test",
+]
+timeout_s = 900

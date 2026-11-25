@@ -1,0 +1,33 @@
+id = "miavent-ingesta-fiu"
+title = "Primera fuente real: calendario de FIU (Localist)"
+repo = "d:/Jorgito/Proyects/Miavent/miavent"
+depends_on = []
+
+# Ajusta las rutas si tu árbol difiere; el gate de propiedad falla si el agente toca algo más.
+files_owned = [
+  "lib/features/events/data/datasources/localist_events_datasource.dart",
+  "lib/features/events/data/datasources/localist_models.dart",
+  "test/localist_events_datasource_test.dart",
+  "test/fixtures/fiu_events_page1.json",
+]
+
+intent = """
+Traer eventos reales al proyecto: un datasource que lea el calendario publico de FIU
+(Localist, https://calendar.fiu.edu/api/2/events) y devuelva entidades Event del dominio,
+sin tocar la UI ni el motor de deduplicacion. Con test offline mediante fixture grabado.
+"""
+
+requirements = [
+  "LocalistEventsDataSource implementa EventsDataSource y pagina con days=90&pp=100 hasta agotar resultados",
+  "Mapea id, title, description, first_date/last_date a start_utc/end_utc en America/New_York",
+  "Marca is_free=true solo cuando el evento declara coste cero o no declara precio",
+  "El test no hace red: usa test/fixtures/fiu_events_page1.json y comprueba >=3 eventos y el id estable '<source>:<source_id>'",
+  "flutter analyze sale limpio y flutter test verde",
+]
+
+[checks]
+commands = [
+  "flutter analyze",
+  "flutter test",
+]
+timeout_s = 900

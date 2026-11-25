@@ -11,6 +11,12 @@ choca con una idea tuya, manda este fichero.
 2. `docs/ingesta-eventos.md` — fuentes verificadas, contrato de datos y riesgos legales.
 3. `specs/*.toml` — dos encargos listos para el factory (ingesta FIU y formulario de suscripción).
 
+## El pipeline que sigues, paso a paso
+
+`docs/pipeline-desarrollo.md` es el procedimiento obligatorio: intake → spec → rama → implementa →
+self-check (`flutter analyze`, `flutter test`, `dart format`) → gates → review → PR → merge → log.
+Una fase = un spec = una rama = un PR. No abras una fase sin cerrar la anterior.
+
 ## Estado actual (no lo reescribas)
 
 - Clean Architecture por features. `domain/` sin Flutter. 2.883 líneas Dart, 16 ficheros.

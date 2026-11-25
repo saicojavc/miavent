@@ -50,7 +50,8 @@ class MockEventsDatasource {
         venue: venueKendall,
         isFree: true,
         canonicalSource: EventSource.eventbrite,
-        sourceUrl: 'https://eventbrite.com/e/kendall-farmers-market-free-admission',
+        sourceUrl:
+            'https://eventbrite.com/e/kendall-farmers-market-free-admission',
         category: 'Mercados & Gastro',
         gradientColors: const [0xFF059669, 0xFF0D9488], // Emerald -> Teal
       ),
@@ -87,7 +88,8 @@ class MockEventsDatasource {
       Event(
         id: 'mu-01',
         title: 'Python Miami Developers: Construyendo con LLMs Locales en FIU',
-        description: 'Taller mensual del grupo de Python en el FIU Engineering Center.',
+        description:
+            'Taller mensual del grupo de Python en el FIU Engineering Center.',
         startTime: now.add(const Duration(days: 2, hours: 4)),
         venue: venueFIU,
         isFree: true,

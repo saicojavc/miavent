@@ -47,7 +47,10 @@ class ResponsiveContainer extends StatelessWidget {
               child: Container(
                 decoration: const BoxDecoration(
                   border: Border.symmetric(
-                    vertical: BorderSide(color: AppColors.borderSubtle, width: 1),
+                    vertical: BorderSide(
+                      color: AppColors.borderSubtle,
+                      width: 1,
+                    ),
                   ),
                 ),
                 child: child,

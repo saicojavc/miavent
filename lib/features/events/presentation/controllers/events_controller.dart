@@ -1,15 +1,9 @@
 import 'package:flutter/foundation.dart';
+
 import '../../domain/entities/event.dart';
 import '../../domain/repositories/events_repository.dart';
 
-enum EventsFeedState {
-  initial,
-  loading,
-  success,
-  empty,
-  error,
-  offline,
-}
+enum EventsFeedState { initial, loading, success, empty, error, offline }
 
 class EventsController with ChangeNotifier {
   final EventsRepository repository;
@@ -86,7 +80,9 @@ class EventsController with ChangeNotifier {
     }
 
     _filteredEvents = list;
-    _state = _filteredEvents.isEmpty ? EventsFeedState.empty : EventsFeedState.success;
+    _state = _filteredEvents.isEmpty
+        ? EventsFeedState.empty
+        : EventsFeedState.success;
     notifyListeners();
   }
 

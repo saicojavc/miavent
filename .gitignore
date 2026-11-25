@@ -1,3 +1,10 @@
+# Python & Database
+__pycache__/
+*.py[cod]
+*$py.class
+*.db
+*.sqlite3
+
 # Miscellaneous
 *.class
 *.log

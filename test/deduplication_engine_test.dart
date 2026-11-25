@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:matcher/matcher.dart';
 import 'package:miavent/core/utils/fuzzy_matcher.dart';
 import 'package:miavent/core/utils/text_normalizer.dart';
 import 'package:miavent/features/events/domain/entities/event.dart';

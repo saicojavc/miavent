@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_print
+
 import 'package:miavent/core/geo/geohash.dart';
 import 'package:miavent/core/utils/fuzzy_matcher.dart';
 import 'package:miavent/core/utils/text_normalizer.dart';

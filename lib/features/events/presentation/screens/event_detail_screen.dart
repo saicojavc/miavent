@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:miavent/core/geo/geohash.dart';
 import 'package:miavent/core/theme/app_theme.dart';
 import '../../domain/entities/event.dart';

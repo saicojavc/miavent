@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tokens de diseño editoriales para Miavent
 /// Ratios de contraste medidos según WCAG 2.2 AA / AAA

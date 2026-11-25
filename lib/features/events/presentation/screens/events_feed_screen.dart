@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:miavent/core/theme/app_theme.dart';
 import '../controllers/events_controller.dart';
 import '../widgets/event_card.dart';

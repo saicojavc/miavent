@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:matcher/matcher.dart';
 import 'package:miavent/features/events/data/repositories/events_repository_impl.dart';
 import 'package:miavent/features/events/presentation/controllers/events_controller.dart';
 

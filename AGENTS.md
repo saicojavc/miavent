@@ -8,8 +8,10 @@ choca con una idea tuya, manda este fichero.
 ## Lee esto antes de tocar código
 
 1. `docs/arranque-mvp.md` — plan de ejecución por fases, con criterios de aceptación y horas.
-2. `docs/ingesta-eventos.md` — fuentes verificadas, contrato de datos y riesgos legales.
-3. `specs/*.toml` — dos encargos listos para el factory (ingesta FIU y formulario de suscripción).
+2. `docs/fuentes-eventos.md` — catálogo de fuentes con estado de verificación, cuotas y reglas.
+3. `docs/ingesta-eventos.md` — contrato de datos, arquitectura y riesgos legales.
+4. `docs/pipeline-desarrollo.md` — procedimiento de trabajo (spec → gates → PR → merge).
+5. `specs/*.toml` — encargos listos para el factory (ingesta FIU, suscripción).
 
 ## El pipeline que sigues, paso a paso
 

@@ -1,7 +1,7 @@
-Write-Host "=== [1/2] CHECKS DETERMINISTAS EN DART ==="
-dart run test/run_all_tests.dart
+Write-Host "=== [1/2] CHECKS DETERMINISTAS EN FLUTTER ==="
+flutter test test/run_all_tests.dart
 if ($LASTEXITCODE -ne 0) {
-    Write-Error "Falló la suite de pruebas en Dart"
+    Write-Error "Falló la suite de pruebas en Flutter"
     exit $LASTEXITCODE
 }
 

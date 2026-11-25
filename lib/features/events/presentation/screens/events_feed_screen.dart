@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:miavent/core/theme/app_theme.dart';
+import 'package:miavent/features/subscription/presentation/widgets/subscription_modal.dart';
 import '../controllers/events_controller.dart';
 import '../widgets/event_card.dart';
 import '../widgets/state_views.dart';
@@ -147,18 +148,35 @@ class _EventsFeedScreenState extends State<EventsFeedScreen> {
             ],
           ),
 
-          // Botón de refresco estilizado
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.surfaceElevated,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-              border: Border.all(color: AppColors.borderSubtle),
-            ),
-            child: IconButton(
-              tooltip: 'Actualizar eventos',
-              icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
-              onPressed: () => ctrl.loadEvents(),
-            ),
+          // Botones de acción (Suscripción al boletín + Refresco)
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                  border: Border.all(color: AppColors.borderSubtle),
+                ),
+                child: IconButton(
+                  tooltip: 'Suscribirse al boletín semanal',
+                  icon: const Icon(Icons.notifications_active_rounded, color: AppColors.accentCoral, size: 20),
+                  onPressed: () => SubscriptionModal.show(context),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                  border: Border.all(color: AppColors.borderSubtle),
+                ),
+                child: IconButton(
+                  tooltip: 'Actualizar eventos',
+                  icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
+                  onPressed: () => ctrl.loadEvents(),
+                ),
+              ),
+            ],
           ),
         ],
       ),

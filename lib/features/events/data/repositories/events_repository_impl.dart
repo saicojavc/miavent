@@ -3,9 +3,14 @@ import '../../domain/entities/event.dart';
 import '../../domain/repositories/events_repository.dart';
 import '../../domain/services/deduplication_engine.dart';
 import '../datasources/mock_events_datasource.dart';
+import '../datasources/remote_events_datasource.dart';
 
 class EventsRepositoryImpl implements EventsRepository {
+  final RemoteEventsDatasource? _remoteDatasource;
   List<Event>? _cachedDeduplicatedEvents;
+
+  EventsRepositoryImpl({RemoteEventsDatasource? remoteDatasource})
+      : _remoteDatasource = remoteDatasource;
 
   @override
   Future<List<Event>> getEvents({
@@ -14,12 +19,30 @@ class EventsRepositoryImpl implements EventsRepository {
     double? radiusMiles,
     bool freeOnly = true,
   }) async {
-    // Simula una breve latencia de red/disco de 150ms
+    // Simula latencia corta
     await Future.delayed(const Duration(milliseconds: 150));
 
     if (_cachedDeduplicatedEvents == null) {
-      final raw = MockEventsDatasource.getRawScrapedEvents();
-      _cachedDeduplicatedEvents = DeduplicationEngine.deduplicate(raw);
+      List<Event> rawEvents = [];
+      if (_remoteDatasource != null) {
+        try {
+          rawEvents = await _remoteDatasource.fetchEvents(
+            userLat: userLat,
+            userLng: userLng,
+            radiusMiles: radiusMiles,
+            freeOnly: freeOnly,
+          );
+        } catch (_) {
+          // Fallback a mock local si la API remota no está disponible
+          rawEvents = MockEventsDatasource.getRawScrapedEvents();
+        }
+      }
+
+      if (rawEvents.isEmpty) {
+        rawEvents = MockEventsDatasource.getRawScrapedEvents();
+      }
+
+      _cachedDeduplicatedEvents = DeduplicationEngine.deduplicate(rawEvents);
     }
 
     var list = List<Event>.from(_cachedDeduplicatedEvents!);

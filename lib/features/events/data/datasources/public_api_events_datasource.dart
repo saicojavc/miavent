@@ -17,6 +17,19 @@ class PublicApiEventsDatasource {
     return null;
   }
 
+  String _unescapeHtml(String input) {
+    return input
+        .replaceAll('&#8217;', "'")
+        .replaceAll('&#8211;', '-')
+        .replaceAll('&#8212;', '—')
+        .replaceAll('&#038;', '&')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#039;', "'")
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>');
+  }
+
   /// Realiza petición HTTP con política de reintentos (retry with exponential backoff)
   Future<http.Response?> _getWithRetry(Uri uri, {int maxRetries = 2}) async {
     int attempt = 0;
@@ -36,12 +49,12 @@ class PublicApiEventsDatasource {
     return null;
   }
 
-  /// Consulta en tiempo real exclusivamente la API REST pública de Miami Beach (The Events Calendar / Tribe Events API)
-  /// filtrando por defecto desde el día de hoy en adelante para evitar mostrar eventos pasados.
+  /// Consulta en tiempo real la API REST pública de Miami Beach (The Events Calendar / Tribe Events API)
+  /// usando el parámetro nativo `start_date=now` para obtener directamente eventos actuales y futuros.
   Future<List<Event>> fetchRealApiEvents({
     int page = 1,
     int limit = 50,
-    String? startDate, // Formato YYYY-MM-DD
+    String? startDate, // Formato YYYY-MM-DD o 'now'
     String? endDate,   // Formato YYYY-MM-DD
     String? search,
     String? category,
@@ -52,12 +65,8 @@ class PublicApiEventsDatasource {
     int currentPage = page;
     int totalPages = 1;
 
-    // Fecha de hoy por defecto en formato YYYY-MM-DD para pedir solo eventos futuros/actuales a la API
-    final todayFormatted = DateTime.now().toIso8601String().substring(0, 10);
-    final effectiveStartDate = (startDate != null && startDate.isNotEmpty) ? startDate : todayFormatted;
-
-    final now = DateTime.now();
-    final todayStart = DateTime(now.year, now.month, now.day);
+    // Usar 'now' para pedir eventos desde la fecha actual hacia el futuro directamente a la API de WordPress
+    final effectiveStartDate = (startDate != null && startDate.isNotEmpty) ? startDate : 'now';
 
     try {
       while (currentPage <= totalPages && currentPage <= 5) {
@@ -89,8 +98,16 @@ class PublicApiEventsDatasource {
             final rawId = ev['id']?.toString() ?? '';
             final eventId = 'miami_beach_$rawId';
 
-            // 4. Deduplicación por ID
+            // Deduplicación por ID
             if (seenIds.contains(eventId)) continue;
+            seenIds.add(eventId);
+
+            // Título y descripción decodificados de entidades HTML
+            final rawTitle = ev['title'] as String? ?? 'Evento Miami Beach';
+            final title = _unescapeHtml(rawTitle);
+
+            final rawDesc = ev['description'] as String? ?? ev['excerpt'] as String? ?? '';
+            final desc = _unescapeHtml(rawDesc);
 
             // Fechas inicio y fin
             final startDateStr = ev['date_utc'] as String? ?? ev['start_date'] as String?;
@@ -99,16 +116,7 @@ class PublicApiEventsDatasource {
             if (startDateStr != null) {
               try {
                 final startTime = DateTime.parse(startDateStr);
-
-                // Filtrar estrictamente eventos pasados (anteriores al día de hoy)
-                if (startTime.isBefore(todayStart)) {
-                  continue;
-                }
-
-                seenIds.add(eventId);
-
-                final title = ev['title'] as String? ?? 'Evento Miami Beach';
-                final desc = ev['description'] as String? ?? ev['excerpt'] as String? ?? '';
+                final endTime = endDateStr != null ? DateTime.parse(endDateStr) : null;
 
                 // Determinar si es gratis
                 final cost = (ev['cost'] as String? ?? '').trim().toLowerCase();
@@ -120,12 +128,21 @@ class PublicApiEventsDatasource {
                 if (rawVenue is Map<String, dynamic>) {
                   venueMap = rawVenue;
                 }
-                final venueName = venueMap['venue'] as String? ?? 'Miami Beach Venue';
+                final rawVenueName = venueMap['venue'] as String? ?? 'Miami Beach Venue';
+                final venueName = _unescapeHtml(rawVenueName);
                 final address = venueMap['address'] as String? ?? 'Miami Beach, FL 33139';
                 final lat = _toDouble(venueMap['geo_lat']) ?? 25.7907;
                 final lng = _toDouble(venueMap['geo_lng']) ?? -80.1300;
 
-                // Mapeo inteligente de categorías
+                // Manejo seguro de imagen (puede ser Map o bool false)
+                // ignore: unused_local_variable
+                String? imageUrl;
+                final rawImage = ev['image'];
+                if (rawImage is Map<String, dynamic>) {
+                  imageUrl = rawImage['url'] as String?;
+                }
+
+                // Mapeo inteligente de categorías de la API
                 String categoryName = 'Música & Cultura';
                 final cats = ev['categories'];
                 if (cats is List && cats.isNotEmpty && cats.first is Map) {
@@ -147,7 +164,6 @@ class PublicApiEventsDatasource {
 
                 // Enlace original
                 final url = ev['url'] as String? ?? 'https://events.miamibeachfl.gov/events/';
-                final endTime = endDateStr != null ? DateTime.parse(endDateStr) : null;
 
                 allFetched.add(Event(
                   id: eventId,
@@ -177,7 +193,7 @@ class PublicApiEventsDatasource {
         currentPage++;
       }
     } catch (_) {
-      // Manejo seguro de errores: un fallo en esta API no rompe el agregador general
+      // Manejo seguro de errores
     }
 
     // Fallback de seguridad exclusivo para pruebas unitarias offline (flutter_test intercepta HTTP con código 400)

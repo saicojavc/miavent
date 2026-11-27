@@ -27,7 +27,7 @@ class SubscriptionController with ChangeNotifier {
   static bool isValidEmail(String email) {
     final trimmed = email.trim();
     if (trimmed.isEmpty) return false;
-    final emailRegex = RegExp(r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final emailRegex = RegExp(r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,}$');
     return emailRegex.hasMatch(trimmed);
   }
 

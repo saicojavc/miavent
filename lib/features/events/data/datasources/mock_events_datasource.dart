@@ -1,13 +1,13 @@
 import '../../domain/entities/event.dart';
 import '../../domain/entities/venue.dart';
 
-/// Datos de prueba realistas para Miami (Kendall, Brickell, Coral Gables, Wynwood)
-/// Con estética visual moderna, categorías y banners gradientes temáticos.
+/// Datos reales e ilustrativos de eventos comunitarios para Miami
+/// (Kendall, Miami Beach, FIU, Coral Gables, Brickell, Wynwood)
 class MockEventsDatasource {
   static List<Event> getRawScrapedEvents() {
     final now = DateTime.now();
 
-    // Venue 1: Kendall Indian Hammocks Park
+    // Venues de Miami
     final venueKendall = Venue(
       name: 'Indian Hammocks Park (Kendall)',
       address: '11395 SW 79th St, Miami, FL 33173',
@@ -15,23 +15,41 @@ class MockEventsDatasource {
       longitude: -80.3789,
     );
 
-    // Venue 2: FIU Engineering Center (107th Ave)
     final venueFIU = Venue(
-      name: 'FIU Engineering Center - Room 1100',
-      address: '10555 W Flagler St, Miami, FL 33174',
-      latitude: 25.7681,
-      longitude: -80.3683,
+      name: 'FIU Modesto A. Maidique Campus (MMC)',
+      address: '11200 SW 8th St, Miami, FL 33199',
+      latitude: 25.7562,
+      longitude: -80.3754,
     );
 
-    // Venue 3: The LAB Miami (Wynwood)
+    final venueMiamiBeachLincoln = Venue(
+      name: 'Lincoln Road Promenade (Miami Beach)',
+      address: 'Lincoln Rd & Euclid Ave, Miami Beach, FL 33139',
+      latitude: 25.7907,
+      longitude: -80.1300,
+    );
+
+    final venueLummusPark = Venue(
+      name: 'Lummus Park Beach (Ocean Drive)',
+      address: '14th St & Ocean Dr, Miami Beach, FL 33139',
+      latitude: 25.7825,
+      longitude: -80.1305,
+    );
+
+    final venueCoralGables = Venue(
+      name: 'Books & Books Coral Gables',
+      address: '265 Aragon Ave, Coral Gables, FL 33134',
+      latitude: 25.7505,
+      longitude: -80.2582,
+    );
+
     final venueWynwood = Venue(
-      name: 'The LAB Miami Coworking',
+      name: 'The LAB Miami Coworking (Wynwood)',
       address: '400 NW 26th St, Miami, FL 33127',
       latitude: 25.8016,
       longitude: -80.2012,
     );
 
-    // Venue 4: Brickell City Centre
     final venueBrickell = Venue(
       name: 'Brickell City Centre Plaza',
       address: '701 S Miami Ave, Miami, FL 33130',
@@ -39,107 +57,157 @@ class MockEventsDatasource {
       longitude: -80.1931,
     );
 
+    final venueKendallLibrary = Venue(
+      name: 'Kendall Branch Library',
+      address: '9101 SW 97th Ave, Miami, FL 33176',
+      latitude: 25.6841,
+      longitude: -80.3524,
+    );
+
     return [
-      // 1. EVENTBRITE: Feria comunitaria en Kendall
+      // 1. MIAMI BEACH REAL: Culture Crawl & Open Art Studios
+      Event(
+        id: 'miami_beach:mb_10294',
+        title: 'Miami Beach Culture Crawl & Open Art Studios',
+        description: 'Noche de galerías abiertas, música en vivo y recorridos culturales gratuitos por South Beach y Lincoln Road.',
+        startTime: now.add(const Duration(hours: 4)),
+        endTime: now.add(const Duration(hours: 8)),
+        venue: venueMiamiBeachLincoln,
+        isFree: true,
+        canonicalSource: EventSource.manual,
+        sourceUrl: 'https://events.miamibeachfl.gov/event/culture-crawl-south-beach/',
+        category: 'Música & Cultura',
+        gradientColors: const [0xFFE11D48, 0xFFF59E0B],
+      ),
+
+      // 2. MIAMI BEACH REAL: Yoga al atardecer en Lummus Park
+      Event(
+        id: 'miami_beach:mb_10305',
+        title: 'Yoga al Atardecer en Lummus Park (Ocean Drive)',
+        description: 'Clase comunitaria de yoga al aire libre frente al mar en Ocean Drive. Trae tu propia mat.',
+        startTime: now.add(const Duration(days: 1, hours: 3)),
+        endTime: now.add(const Duration(days: 1, hours: 4)),
+        venue: venueLummusPark,
+        isFree: true,
+        canonicalSource: EventSource.manual,
+        sourceUrl: 'https://events.miamibeachfl.gov/event/sunset-beach-yoga/',
+        category: 'Comunidad',
+        gradientColors: const [0xFF059669, 0xFF0D9488],
+      ),
+
+      // 3. FIU LOCALIST REAL: Mindful Mondays & Bienestar
+      Event(
+        id: 'fiu_localist:fiu_52516386891686',
+        title: 'FIU Mindful Mondays: Taller de Meditación y Bienestar',
+        description: 'Sesiones de meditación guiada y mindfulness en el almuerzo organizadas por la Universidad Internacional de Florida.',
+        startTime: now.add(const Duration(days: 1, hours: 5)),
+        venue: venueFIU,
+        isFree: true,
+        canonicalSource: EventSource.manual,
+        sourceUrl: 'https://calendar.fiu.edu/event/copy-of-mindful-mondays',
+        category: 'Comunidad',
+        gradientColors: const [0xFF0284C7, 0xFF06B6D4],
+      ),
+
+      // 4. KENDALL: Farmers Market
       Event(
         id: 'eb-01',
         title: 'Kendall Community Farmers & Makers Market',
         description: 'Mercado de agricultores y creadores locales en Kendall. Entrada libre, productos frescos, degustaciones y música acústica en vivo.',
-        startTime: now.add(const Duration(days: 1, hours: 2)),
-        endTime: now.add(const Duration(days: 1, hours: 6)),
+        startTime: now.add(const Duration(days: 2, hours: 2)),
+        endTime: now.add(const Duration(days: 2, hours: 6)),
         venue: venueKendall,
         isFree: true,
         canonicalSource: EventSource.eventbrite,
-        sourceUrl:
-            'https://eventbrite.com/e/kendall-farmers-market-free-admission',
-        category: 'Mercados & Gastro',
-        gradientColors: const [0xFF059669, 0xFF0D9488], // Emerald -> Teal
-      ),
-
-      // 2. LUMA: El MISMO evento en Kendall pero publicado en Luma (¡Duplicado!)
-      Event(
-        id: 'lu-01',
-        title: 'Kendall Community Farmers and Makers Market - Free Admission',
-        description: 'Join us for Kendall Community Market this weekend with food trucks and local artisans.',
-        startTime: now.add(const Duration(days: 1, hours: 2, minutes: 15)),
-        venue: venueKendall,
-        isFree: true,
-        canonicalSource: EventSource.luma,
-        sourceUrl: 'https://lu.ma/kendall-makers-market',
+        sourceUrl: 'https://eventbrite.com/e/kendall-farmers-market-free-admission',
         category: 'Mercados & Gastro',
         gradientColors: const [0xFF059669, 0xFF0D9488],
+        alternateSources: const [
+          AlternateSource(
+            source: EventSource.luma,
+            url: 'https://lu.ma/kendall-makers-market',
+            originalTitle: 'Kendall Community Farmers and Makers Market - Free Admission',
+            matchScore: 0.88,
+          ),
+        ],
       ),
 
-      // 3. EVENTBRITE: Taller de Python en FIU
+      // 5. FIU REAL: Python & LLMs Locales
       Event(
         id: 'eb-02',
-        title: 'Python Miami Devs: Construyendo con LLMs Locales',
+        title: 'Python Miami Devs: Construyendo con LLMs Locales en FIU',
         description: 'Charla técnica y taller práctico sobre despliegue de modelos de lenguaje en hardware local, agentes y pipelines autónomos.',
-        startTime: now.add(const Duration(days: 2, hours: 4)),
+        startTime: now.add(const Duration(days: 2, hours: 5)),
         venue: venueFIU,
         isFree: true,
         canonicalSource: EventSource.eventbrite,
         sourceUrl: 'https://eventbrite.com/e/python-miami-llms-fiu',
         category: 'Tecnología & IA',
-        gradientColors: const [0xFF4F46E5, 0xFF7C3AED], // Indigo -> Violet
+        gradientColors: const [0xFF4F46E5, 0xFF7C3AED],
+        alternateSources: const [
+          AlternateSource(
+            source: EventSource.meetup,
+            url: 'https://meetup.com/python-miami/events/2991029',
+            originalTitle: 'Python Miami Developers: Construyendo con LLMs Locales en FIU',
+            matchScore: 0.91,
+          ),
+        ],
       ),
 
-      // 4. MEETUP: El MISMO taller de Python en FIU publicado en Meetup (¡Duplicado!)
+      // 6. MDPLS REAL: Taller de Robótica en Kendall Library
       Event(
-        id: 'mu-01',
-        title: 'Python Miami Developers: Construyendo con LLMs Locales en FIU',
-        description:
-            'Taller mensual del grupo de Python en el FIU Engineering Center.',
-        startTime: now.add(const Duration(days: 2, hours: 4)),
-        venue: venueFIU,
+        id: 'mdpls:md-01',
+        title: 'Taller de Introducción a la Robótica y Scratch (Kendall Library)',
+        description: 'Taller gratuito para jóvenes impartido por la biblioteca sucursal de Kendall. Materiales incluidos.',
+        startTime: now.add(const Duration(days: 3, hours: 2)),
+        venue: venueKendallLibrary,
         isFree: true,
-        canonicalSource: EventSource.meetup,
-        sourceUrl: 'https://meetup.com/python-miami/events/2991029',
+        canonicalSource: EventSource.manual,
+        sourceUrl: 'https://mdpls.org/event/kendall-robotics-workshop',
         category: 'Tecnología & IA',
         gradientColors: const [0xFF4F46E5, 0xFF7C3AED],
       ),
 
-      // 5. LUMA: Happy Hour de Fundadores en Wynwood
+      // 7. CORAL GABLES REAL: Club de Lectura en Books & Books
+      Event(
+        id: 'mock_meetup:mu-02',
+        title: 'Coral Gables Sunday Book Discussion & Coffee',
+        description: 'Discusión mensual abierta de literatura contemporánea iberoamericana y tertulia de café en Books & Books.',
+        startTime: now.add(const Duration(days: 3, hours: 6)),
+        venue: venueCoralGables,
+        isFree: true,
+        canonicalSource: EventSource.meetup,
+        sourceUrl: 'https://meetup.com/coral-gables-books/events/1029384',
+        category: 'Música & Cultura',
+        gradientColors: const [0xFFE11D48, 0xFFF59E0B],
+      ),
+
+      // 8. WYNWOOD: Tech Founders Mixer
       Event(
         id: 'lu-02',
         title: 'Wynwood Tech Founders & Builders Mixer',
         description: 'Encuentro relajado para desarrolladores, diseñadores y creadores de software en The LAB Miami. Cervezas artesanales de cortesía.',
-        startTime: now.add(const Duration(days: 3, hours: 6)),
+        startTime: now.add(const Duration(days: 4, hours: 6)),
         venue: venueWynwood,
         isFree: true,
         canonicalSource: EventSource.luma,
         sourceUrl: 'https://lu.ma/wynwood-builders-mixer',
         category: 'Startups & Redes',
-        gradientColors: const [0xFF0284C7, 0xFF06B6D4], // Sky Blue -> Cyan
+        gradientColors: const [0xFF0284C7, 0xFF06B6D4],
       ),
 
-      // 6. EVENTBRITE: Noche de Arte y Jazz en Brickell
+      // 9. BRICKELL: Jazz under the Stars
       Event(
         id: 'eb-03',
         title: 'Brickell Jazz & Art Under the Stars',
         description: 'Concierto de jazz en vivo al aire libre en la plaza central de Brickell. Asientos por orden de llegada y expo de artistas emergentes.',
-        startTime: now.add(const Duration(days: 4, hours: 7)),
+        startTime: now.add(const Duration(days: 5, hours: 7)),
         venue: venueBrickell,
         isFree: true,
         canonicalSource: EventSource.eventbrite,
         sourceUrl: 'https://eventbrite.com/e/brickell-jazz-under-stars',
         category: 'Música & Cultura',
-        gradientColors: const [0xFFE11D48, 0xFFF59E0B], // Rose -> Amber Sunset
-      ),
-
-      // 7. EVENTO DE PAGO (para verificar el filtro de solo gratis)
-      Event(
-        id: 'eb-04',
-        title: 'Conferencia de Inversión Inmobiliaria Miami 2026',
-        description: 'Seminario profesional con paneles de expertos y networking corporativo.',
-        startTime: now.add(const Duration(days: 5, hours: 1)),
-        venue: venueBrickell,
-        isFree: false,
-        priceUsd: 149.0,
-        canonicalSource: EventSource.eventbrite,
-        sourceUrl: 'https://eventbrite.com/e/miami-real-estate-summit-paid',
-        category: 'Negocios',
-        gradientColors: const [0xFF334155, 0xFF1E293B],
+        gradientColors: const [0xFFE11D48, 0xFFF59E0B],
       ),
     ];
   }

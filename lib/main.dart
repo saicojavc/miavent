@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:miavent/core/theme/app_theme.dart';
+import 'package:miavent/features/events/data/datasources/remote_events_datasource.dart';
 import 'package:miavent/features/events/data/repositories/events_repository_impl.dart';
 import 'package:miavent/features/events/presentation/controllers/events_controller.dart';
 import 'package:miavent/features/events/presentation/screens/events_feed_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  final repository = EventsRepositoryImpl();
+  final remoteDatasource = RemoteEventsDatasource();
+  final repository = EventsRepositoryImpl(remoteDatasource: remoteDatasource);
   final controller = EventsController(repository: repository);
 
   runApp(MiaventApp(controller: controller));

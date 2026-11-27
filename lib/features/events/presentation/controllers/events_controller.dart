@@ -18,8 +18,8 @@ class EventsController with ChangeNotifier {
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
-  // Filtros interactivos
-  double? _radiusMiles = 5.0; // 5 millas de radio por defecto (foco Kendall)
+  // Filtros interactivos (null = Todo Miami por defecto para mostrar todos los eventos comunitarios)
+  double? _radiusMiles;
   double? get radiusMiles => _radiusMiles;
 
   bool _freeOnly = true;
@@ -31,10 +31,10 @@ class EventsController with ChangeNotifier {
   String? _selectedCategory; // null = Todas las categorías
   String? get selectedCategory => _selectedCategory;
 
-  // Ubicación del usuario (Kendall, Miami)
+  // Ubicación del usuario (Miami)
   double userLatitude = 25.6792;
   double userLongitude = -80.3178;
-  String userLocationName = 'Kendall, Miami';
+  String userLocationName = 'Miami, FL';
 
   EventsController({required this.repository});
 

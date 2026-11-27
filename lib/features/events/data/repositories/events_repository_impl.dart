@@ -2,15 +2,14 @@ import 'package:miavent/core/geo/geohash.dart';
 import '../../domain/entities/event.dart';
 import '../../domain/repositories/events_repository.dart';
 import '../../domain/services/deduplication_engine.dart';
-import '../datasources/mock_events_datasource.dart';
-import '../datasources/remote_events_datasource.dart';
+import '../datasources/public_api_events_datasource.dart';
 
 class EventsRepositoryImpl implements EventsRepository {
-  final RemoteEventsDatasource? _remoteDatasource;
+  final PublicApiEventsDatasource _apiDatasource;
   List<Event>? _cachedDeduplicatedEvents;
 
-  EventsRepositoryImpl({RemoteEventsDatasource? remoteDatasource})
-      : _remoteDatasource = remoteDatasource;
+  EventsRepositoryImpl({PublicApiEventsDatasource? apiDatasource})
+      : _apiDatasource = apiDatasource ?? PublicApiEventsDatasource();
 
   @override
   Future<List<Event>> getEvents({
@@ -18,31 +17,19 @@ class EventsRepositoryImpl implements EventsRepository {
     double? userLng,
     double? radiusMiles,
     bool freeOnly = true,
+    int page = 1,
+    int limit = 50,
   }) async {
     // Simula latencia corta
-    await Future.delayed(const Duration(milliseconds: 150));
+    await Future.delayed(const Duration(milliseconds: 100));
 
     if (_cachedDeduplicatedEvents == null) {
-      List<Event> rawEvents = [];
-      if (_remoteDatasource != null) {
-        try {
-          rawEvents = await _remoteDatasource.fetchEvents(
-            userLat: userLat,
-            userLng: userLng,
-            radiusMiles: radiusMiles,
-            freeOnly: freeOnly,
-          );
-        } catch (_) {
-          // Fallback a mock local si la API remota no está disponible
-          rawEvents = MockEventsDatasource.getRawScrapedEvents();
-        }
-      }
-
-      if (rawEvents.isEmpty) {
-        rawEvents = MockEventsDatasource.getRawScrapedEvents();
-      }
-
+      final rawEvents = await _apiDatasource.fetchRealApiEvents(page: page, limit: limit);
+      // ignore: avoid_print
+      print('DEBUG: rawEvents fetched = ${rawEvents.length}');
       _cachedDeduplicatedEvents = DeduplicationEngine.deduplicate(rawEvents);
+      // ignore: avoid_print
+      print('DEBUG: deduped = ${_cachedDeduplicatedEvents?.length}');
     }
 
     var list = List<Event>.from(_cachedDeduplicatedEvents!);
@@ -51,6 +38,8 @@ class EventsRepositoryImpl implements EventsRepository {
     if (freeOnly) {
       list = list.where((e) => e.isFree).toList();
     }
+    // ignore: avoid_print
+    print('DEBUG: after freeOnly filter = ${list.length}');
 
     // Filtro por radio de distancia si el usuario proporciona coordenadas
     if (userLat != null && userLng != null && radiusMiles != null) {

@@ -7,7 +7,8 @@ import 'package:miavent/features/events/presentation/screens/events_feed_screen.
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  final remoteDatasource = RemoteEventsDatasource();
+  // Apunta a la IP local de tu PC en la red Wi-Fi para dispositivos físicos reales
+  final remoteDatasource = RemoteEventsDatasource(baseUrl: 'http://192.168.1.142:8080');
   final repository = EventsRepositoryImpl(remoteDatasource: remoteDatasource);
   final controller = EventsController(repository: repository);
 

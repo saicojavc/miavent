@@ -1,11 +1,11 @@
 {
-    "name": "miavent",
-    "short_name": "miavent",
+    "name": "Miavent · Eventos en Miami",
+    "short_name": "Miavent",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#090B0E",
+    "theme_color": "#FF385C",
+    "description": "Gaceta editorial y descubrimiento de eventos comunitarios 100% gratuitos en Miami.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

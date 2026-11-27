@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:miavent/core/geo/geohash.dart';
+import 'package:miavent/core/domain/usecases/geohash.dart';
 import 'package:miavent/core/theme/app_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../domain/entities/event.dart';
+import '../../../../core/domain/entities/event.dart';
 
 class EventDetailScreen extends StatelessWidget {
   final Event event;

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import '../../domain/entities/event.dart';
-import '../../domain/repositories/events_repository.dart';
+import '../../../../core/domain/entities/event.dart';
+import '../../../../core/domain/repositories/events_repository.dart';
 
 enum EventsFeedState { initial, loading, success, empty, error, offline }
 

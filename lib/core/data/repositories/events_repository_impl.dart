@@ -1,8 +1,8 @@
-import 'package:miavent/core/geo/geohash.dart';
 import '../../domain/entities/event.dart';
 import '../../domain/repositories/events_repository.dart';
-import '../../domain/services/deduplication_engine.dart';
-import '../datasources/public_api_events_datasource.dart';
+import '../../domain/usecases/deduplication_engine.dart';
+import '../../domain/usecases/geohash.dart';
+import '../../network/datasources/public_api_events_datasource.dart';
 
 class EventsRepositoryImpl implements EventsRepository {
   final PublicApiEventsDatasource _apiDatasource;

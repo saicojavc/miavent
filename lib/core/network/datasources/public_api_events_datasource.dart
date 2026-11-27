@@ -69,7 +69,7 @@ class PublicApiEventsDatasource {
   }
 
   /// Consulta en tiempo real la API REST pública de Miami Beach (The Events Calendar / Tribe Events API)
-  /// aplicando limpieza profunda de HTML en títulos y descripciones.
+  /// mapeando correctamente la fecha real de inicio del evento (`start_date`) en lugar de la fecha de publicación del post (`date_utc`).
   Future<List<Event>> fetchRealApiEvents({
     int page = 1,
     int limit = 50,
@@ -121,7 +121,7 @@ class PublicApiEventsDatasource {
             if (seenIds.contains(eventId)) continue;
             seenIds.add(eventId);
 
-            // Título y descripción con limpieza total de HTML
+            // Título y descripción decodificados de entidades HTML
             final rawTitle = ev['title'] as String? ?? 'Evento Miami Beach';
             final title = _cleanHtml(rawTitle);
 

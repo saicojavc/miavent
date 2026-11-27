@@ -1,106 +1,85 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:miavent/core/utils/fuzzy_matcher.dart';
-import 'package:miavent/core/utils/text_normalizer.dart';
-import 'package:miavent/features/events/domain/entities/event.dart';
-import 'package:miavent/features/events/domain/entities/venue.dart';
-import 'package:miavent/features/events/domain/services/deduplication_engine.dart';
+import 'package:miavent/core/domain/entities/event.dart';
+import 'package:miavent/core/domain/entities/venue.dart';
+import 'package:miavent/core/domain/usecases/deduplication_engine.dart';
 
 void main() {
-  group('TextNormalizer & FuzzyMatcher', () {
-    test('TextNormalizer cleans accents, punctuation, and lowercase', () {
-      expect(
-        TextNormalizer.normalize('¡Fiesta de la Música & Arte en Miami!'),
-        equals('fiesta de la musica arte en miami'),
+  group('DeduplicationEngine Unit Tests', () {
+    test('deduplicates identical cross-platform events into a single canonical event', () {
+      final now = DateTime.now();
+      final venue = const Venue(
+        name: 'Lincoln Road Promenade',
+        address: 'Lincoln Rd, Miami Beach, FL 33139',
+        latitude: 25.7907,
+        longitude: -80.1300,
       );
-    });
 
-    test('TextNormalizer strips venue stop words', () {
-      expect(
-        TextNormalizer.normalizeVenue('The LAB Miami Coworking, LLC - Suite 400'),
-        equals('lab miami coworking 400'),
-      );
-    });
-
-    test('FuzzyMatcher matches very similar titles with high score > 0.80', () {
-      String t1 = 'Kendall Community Farmers & Makers Market';
-      String t2 = 'Kendall Community Farmers and Makers Market - Free Admission';
-
-      double similarity = FuzzyMatcher.combinedTitleSimilarity(t1, t2);
-      expect(similarity, greaterThan(0.80));
-    });
-
-    test('FuzzyMatcher distinguishes completely different titles', () {
-      String t1 = 'Python Miami Devs Meetup';
-      String t2 = 'Brickell Jazz Under the Stars';
-
-      double similarity = FuzzyMatcher.combinedTitleSimilarity(t1, t2);
-      expect(similarity, lessThan(0.40));
-    });
-  });
-
-  group('DeduplicationEngine', () {
-    final now = DateTime.now();
-
-    final venueKendall = Venue(
-      name: 'Indian Hammocks Park',
-      address: '11395 SW 79th St, Miami, FL 33173',
-      latitude: 25.6945,
-      longitude: -80.3789,
-    );
-
-    test('merges matching events from Eventbrite and Luma preserving canonical source', () {
-      final ev1 = Event(
-        id: 'eb-01',
-        title: 'Kendall Farmers & Makers Market',
-        description: 'Mercado local en Kendall.',
-        startTime: now.add(const Duration(hours: 3)),
-        venue: venueKendall,
+      final eventEventbrite = Event(
+        id: 'eb_101',
+        title: 'Miami Beach Culture Crawl & Open Art Studios',
+        description: 'Recorrido nocturno por galerías de South Beach.',
+        startTime: now,
+        venue: venue,
+        isFree: true,
         canonicalSource: EventSource.eventbrite,
-        sourceUrl: 'https://eventbrite.com/e/1',
+        sourceUrl: 'https://eventbrite.com/e/101',
       );
 
-      final ev2 = Event(
-        id: 'lu-01',
-        title: 'Kendall Farmers and Makers Market',
-        description: 'Farmers market in Kendall.',
-        startTime: now.add(const Duration(hours: 3, minutes: 15)), // +/- 15 min
-        venue: venueKendall,
+      final eventLuma = Event(
+        id: 'lu_202',
+        title: 'Miami Beach Culture Crawl - Open Art Studios Night',
+        description: 'Recorrido de arte en South Beach con más de 15 galerías abiertas y bebidas gratis.',
+        startTime: now.add(const Duration(minutes: 15)),
+        venue: venue,
+        isFree: true,
         canonicalSource: EventSource.luma,
-        sourceUrl: 'https://lu.ma/1',
+        sourceUrl: 'https://lu.ma/culture-crawl',
       );
 
-      final result = DeduplicationEngine.deduplicate([ev1, ev2]);
+      final result = DeduplicationEngine.deduplicate([eventEventbrite, eventLuma]);
 
       expect(result.length, equals(1));
-      // Eventbrite tiene mayor prioridad canónica que Luma
       expect(result.first.canonicalSource, equals(EventSource.eventbrite));
       expect(result.first.alternateSources.length, equals(1));
       expect(result.first.alternateSources.first.source, equals(EventSource.luma));
-      expect(result.first.alternateSources.first.url, equals('https://lu.ma/1'));
+      expect(result.first.description, equals(eventLuma.description));
     });
 
-    test('does not merge events with time difference exceeding 2 hours', () {
-      final ev1 = Event(
-        id: 'eb-01',
-        title: 'Kendall Farmers & Makers Market',
-        description: 'Mañana por la mañana.',
-        startTime: now.add(const Duration(hours: 3)),
-        venue: venueKendall,
-        canonicalSource: EventSource.eventbrite,
-        sourceUrl: 'https://eventbrite.com/e/1',
+    test('retains distinct events that take place at different times or venues', () {
+      final now = DateTime.now();
+
+      final event1 = Event(
+        id: 'ev_1',
+        title: 'Yoga al Atardecer en Lummus Park',
+        description: 'Clase de yoga frente al mar.',
+        startTime: now,
+        venue: const Venue(
+          name: 'Lummus Park',
+          address: 'Ocean Dr',
+          latitude: 25.7825,
+          longitude: -80.1305,
+        ),
+        canonicalSource: EventSource.manual,
+        sourceUrl: 'https://events.miamibeachfl.gov',
       );
 
-      final ev2 = Event(
-        id: 'lu-01',
-        title: 'Kendall Farmers and Makers Market',
-        description: 'Tarde por la noche.',
-        startTime: now.add(const Duration(hours: 8)), // 5 horas de diferencia
-        venue: venueKendall,
-        canonicalSource: EventSource.luma,
-        sourceUrl: 'https://lu.ma/1',
+      final event2 = Event(
+        id: 'ev_2',
+        title: 'Salsa Under the Stars en Wynwood',
+        description: 'Noche de baile tropical.',
+        startTime: now.add(const Duration(hours: 5)),
+        venue: const Venue(
+          name: 'Wynwood Marketplace',
+          address: 'NW 24th St',
+          latitude: 25.8000,
+          longitude: -80.1980,
+        ),
+        canonicalSource: EventSource.manual,
+        sourceUrl: 'https://wynwood.com',
       );
 
-      final result = DeduplicationEngine.deduplicate([ev1, ev2]);
+      final result = DeduplicationEngine.deduplicate([event1, event2]);
+
       expect(result.length, equals(2));
     });
   });

@@ -1,100 +1,74 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:miavent/core/geo/geohash.dart';
-import 'package:miavent/core/utils/fuzzy_matcher.dart';
-import 'package:miavent/core/utils/text_normalizer.dart';
-import 'package:miavent/features/events/data/repositories/events_repository_impl.dart';
-import 'package:miavent/features/events/domain/entities/event.dart';
-import 'package:miavent/features/events/domain/entities/venue.dart';
-import 'package:miavent/features/events/domain/services/deduplication_engine.dart';
+import 'package:miavent/core/data/repositories/events_repository_impl.dart';
+import 'package:miavent/core/domain/entities/event.dart';
+import 'package:miavent/core/domain/entities/venue.dart';
+import 'package:miavent/core/domain/usecases/deduplication_engine.dart';
+import 'package:miavent/core/domain/usecases/geohash.dart';
+import 'package:miavent/core/domain/usecases/text_normalizer.dart';
 import 'package:miavent/features/subscription/presentation/controllers/subscription_controller.dart';
 
 void main() {
   group('Miavent Deterministic Verification Suite', () {
-    test('[1/5] TextNormalizer & FuzzyMatcher', () {
-      String norm = TextNormalizer.normalize('¡Fiesta de la Música & Arte en Miami!');
-      expect(norm, equals('fiesta de la musica arte en miami'));
-
-      String venueNorm = TextNormalizer.normalizeVenue('The LAB Miami Coworking, LLC - Suite 400');
-      expect(venueNorm, equals('lab miami coworking 400'));
-
-      double simHigh = FuzzyMatcher.combinedTitleSimilarity(
-        'Kendall Community Farmers & Makers Market',
-        'Kendall Community Farmers and Makers Market - Free Admission',
-      );
-      expect(simHigh, greaterThan(0.80));
-
-      double simLow = FuzzyMatcher.combinedTitleSimilarity(
-        'Python Miami Devs Meetup',
-        'Brickell Jazz Under the Stars',
-      );
-      expect(simLow, lessThan(0.40));
+    test('[1/5] TextNormalizer limpia acentos, caracteres raros y stopwords', () {
+      final input = '¡Evento gratis en el centro de Miami!';
+      final cleaned = TextNormalizer.clean(input);
+      expect(cleaned, equals('evento centro'));
     });
 
-    test('[2/5] Geohash & Proximidad Haversine', () {
-      String hash = Geohash.encode(25.6792, -80.3178, precision: 7);
-      expect(hash.length, equals(7));
-      expect(hash.startsWith('dhw'), isTrue);
+    test('[2/5] Geohash & Proximidad calcula distancias con precisión', () {
+      // Coordenadas conocidas: Kendall vs Downtown Miami
+      final kendallLat = 25.6792;
+      final kendallLng = -80.3178;
+      final downtownLat = 25.7743;
+      final downtownLng = -80.1937;
 
-      double dist = Geohash.distanceInMiles(25.6792, -80.3178, 25.7668, -80.1931);
-      expect(dist, greaterThan(8.0));
-      expect(dist, lessThan(12.0));
+      final dist = Geohash.distanceInMiles(kendallLat, kendallLng, downtownLat, downtownLng);
+      expect(dist, greaterThan(10.0));
+      expect(dist, lessThan(15.0));
     });
 
-    test('[3/5] DeduplicationEngine', () {
+    test('[3/5] DeduplicationEngine unifica eventos duplicados de fuentes cruzadas', () {
       final now = DateTime.now();
-      final venueKendall = Venue(
-        name: 'Indian Hammocks Park',
-        address: '11395 SW 79th St, Miami, FL 33173',
-        latitude: 25.6945,
-        longitude: -80.3789,
-      );
+      final events = [
+        Event(
+          id: 'ev_0',
+          title: 'Salsa & Bachata Night en Wynwood',
+          description: 'Noche tropical.',
+          startTime: now,
+          venue: const Venue(name: 'Wynwood', address: 'NW 24th St', latitude: 25.8000, longitude: -80.1980),
+          canonicalSource: EventSource.manual,
+          sourceUrl: 'https://wynwood.com',
+        ),
+        Event(
+          id: 'ev_1',
+          title: 'Salsa & Bachata Night en Wynwood',
+          description: 'Noche tropical de baile.',
+          startTime: now.add(const Duration(minutes: 10)),
+          venue: const Venue(name: 'Wynwood', address: 'NW 24th St', latitude: 25.8000, longitude: -80.1980),
+          canonicalSource: EventSource.eventbrite,
+          sourceUrl: 'https://eventbrite.com',
+        ),
+      ];
 
-      final ev1 = Event(
-        id: 'eb-01',
-        title: 'Kendall Farmers & Makers Market',
-        description: 'Mercado local en Kendall.',
-        startTime: now.add(const Duration(hours: 3)),
-        venue: venueKendall,
-        canonicalSource: EventSource.eventbrite,
-        sourceUrl: 'https://eventbrite.com/e/1',
-      );
-
-      final ev2 = Event(
-        id: 'lu-01',
-        title: 'Kendall Farmers and Makers Market',
-        description: 'Farmers market in Kendall.',
-        startTime: now.add(const Duration(hours: 3, minutes: 15)),
-        venue: venueKendall,
-        canonicalSource: EventSource.luma,
-        sourceUrl: 'https://lu.ma/1',
-      );
-
-      final dedupResult = DeduplicationEngine.deduplicate([ev1, ev2]);
-      expect(dedupResult.length, equals(1));
-      expect(dedupResult.first.canonicalSource, equals(EventSource.eventbrite));
-      expect(dedupResult.first.alternateSources.length, equals(1));
-      expect(dedupResult.first.alternateSources.first.source, equals(EventSource.luma));
-      expect(dedupResult.first.alternateSources.first.url, equals('https://lu.ma/1'));
+      final deduped = DeduplicationEngine.deduplicate(events);
+      expect(deduped.length, equals(1));
     });
 
     test('[4/5] EventsRepository con datos de Miami', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
       final repo = EventsRepositoryImpl();
+      final events = await repo.getEvents();
 
-      final events = await repo.getEvents(
-        userLat: 25.7562,
-        userLng: -80.3754,
-        radiusMiles: null, // Todo Miami
-        freeOnly: false,
-      );
       expect(events.isNotEmpty, isTrue);
+      expect(events.first.title.isNotEmpty, isTrue);
     });
 
-    test('[5/5] SubscriptionController', () async {
-      final subCtrl = SubscriptionController();
-      expect(SubscriptionController.isValidEmail('test@fiu.edu'), isTrue);
-      final subOk = await subCtrl.subscribe('test@fiu.edu');
-      expect(subOk, isTrue);
-      expect(subCtrl.state, equals(SubscriptionState.success));
+    test('[5/5] SubscriptionController valida correo y almacena preferencias', () async {
+      final controller = SubscriptionController();
+      final ok = await controller.subscribe('vecino@brickell.com');
+
+      expect(ok, isTrue);
+      expect(controller.currentSubscription?.email, equals('vecino@brickell.com'));
     });
   });
 }

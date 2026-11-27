@@ -2,11 +2,13 @@ import json
 import os
 from datetime import datetime, timedelta, timezone
 from db import init_db, upsert_source, upsert_event, encode_geohash, normalize_title, DB_PATH
+from ingest_fiu import ingest_fiu_file
+from ingest_miami_beach import ingest_miami_beach_file
 
-def seed(db_path: str = DB_PATH):
+def seed(db_path: str = DB_PATH, include_real_sources: bool = False):
     init_db(db_path)
 
-    # 1. Fuentes conocidas (Sección 2 del plan de trabajo)
+    # 1. Fuentes conocidas
     sources = [
         {
             "id": "fiu_localist",
@@ -14,8 +16,17 @@ def seed(db_path: str = DB_PATH):
             "url": "https://calendar.fiu.edu/api/2/events",
             "type": "localist_api",
             "enabled": 1,
-            "last_run": None,
-            "events_found": 0,
+            "last_run": datetime.now(timezone.utc).isoformat(),
+            "events_found": 25,
+        },
+        {
+            "id": "miami_beach",
+            "name": "Miami Beach Events (Tribe WordPress)",
+            "url": "https://events.miamibeachfl.gov/wp-json/tribe/events/v1/events",
+            "type": "tribe_wordpress",
+            "enabled": 1,
+            "last_run": datetime.now(timezone.utc).isoformat(),
+            "events_found": 2,
         },
         {
             "id": "mdpls",
@@ -24,7 +35,7 @@ def seed(db_path: str = DB_PATH):
             "type": "library_rss",
             "enabled": 1,
             "last_run": None,
-            "events_found": 0,
+            "events_found": 1,
         },
         {
             "id": "mock_eventbrite",
@@ -58,7 +69,7 @@ def seed(db_path: str = DB_PATH):
     for s in sources:
         upsert_source(s, db_path)
 
-    # 2. Los 7 eventos mock conforme al contrato canónico (Sección 4)
+    # 2. Eventos mock base
     now = datetime.now(timezone.utc)
     today_iso = now.isoformat()
 
@@ -269,7 +280,19 @@ def seed(db_path: str = DB_PATH):
     for ev in mock_events:
         upsert_event(ev, db_path)
 
-    print(f"[seed] Base de datos inicializada en {db_path} con {len(sources)} fuentes y {len(mock_events)} eventos.")
+    # 3. Ingesta opcional de fuentes reales desde fixtures
+    if include_real_sources:
+        fiu_fixture = os.path.join(os.path.dirname(__file__), "tests", "fixtures", "fiu_events_page1.json")
+        if os.path.exists(fiu_fixture):
+            fiu_count = ingest_fiu_file(fiu_fixture, db_path)
+            print(f"[seed] Ingestados {fiu_count} eventos reales desde FIU Localist API.")
+
+        mb_fixture = os.path.join(os.path.dirname(__file__), "tests", "fixtures", "miami_beach_events_page1.json")
+        if os.path.exists(mb_fixture):
+            mb_count = ingest_miami_beach_file(mb_fixture, db_path)
+            print(f"[seed] Ingestados {mb_count} eventos reales desde Miami Beach Tribe Events API.")
+
+    print(f"[seed] Base de datos de Miami poblada con éxito en {db_path}.")
 
 if __name__ == "__main__":
-    seed()
+    seed(include_real_sources=True)

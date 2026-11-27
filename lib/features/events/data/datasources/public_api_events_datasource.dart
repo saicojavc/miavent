@@ -37,7 +37,7 @@ class PublicApiEventsDatasource {
   }
 
   /// Consulta en tiempo real exclusivamente la API REST pública de Miami Beach (The Events Calendar / Tribe Events API)
-  /// con mapeo inteligente de categorías, manejo seguro de campos polimórficos, paginación y deduplicación por ID.
+  /// filtrando por defecto desde el día de hoy en adelante para evitar mostrar eventos pasados.
   Future<List<Event>> fetchRealApiEvents({
     int page = 1,
     int limit = 50,
@@ -52,13 +52,20 @@ class PublicApiEventsDatasource {
     int currentPage = page;
     int totalPages = 1;
 
+    // Fecha de hoy por defecto en formato YYYY-MM-DD para pedir solo eventos futuros/actuales a la API
+    final todayFormatted = DateTime.now().toIso8601String().substring(0, 10);
+    final effectiveStartDate = (startDate != null && startDate.isNotEmpty) ? startDate : todayFormatted;
+
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+
     try {
       while (currentPage <= totalPages && currentPage <= 5) {
         final queryParams = <String, String>{
           'page': currentPage.toString(),
           'per_page': limit.toString(),
+          'start_date': effectiveStartDate,
         };
-        if (startDate != null && startDate.isNotEmpty) queryParams['start_date'] = startDate;
         if (endDate != null && endDate.isNotEmpty) queryParams['end_date'] = endDate;
         if (search != null && search.isNotEmpty) queryParams['search'] = search;
         if (category != null && category.isNotEmpty) queryParams['categories'] = category;
@@ -84,56 +91,6 @@ class PublicApiEventsDatasource {
 
             // 4. Deduplicación por ID
             if (seenIds.contains(eventId)) continue;
-            seenIds.add(eventId);
-
-            final title = ev['title'] as String? ?? 'Evento Miami Beach';
-            final desc = ev['description'] as String? ?? ev['excerpt'] as String? ?? '';
-
-            // Determinar si es gratis
-            final cost = (ev['cost'] as String? ?? '').trim().toLowerCase();
-            final isFree = cost.isEmpty || cost == 'free' || cost == '0' || cost == '0.00' || cost == 'gratis';
-
-            // Manejo seguro de campos polimórficos: venue (puede ser Map o List)
-            Map<String, dynamic> venueMap = {};
-            final rawVenue = ev['venue'];
-            if (rawVenue is Map<String, dynamic>) {
-              venueMap = rawVenue;
-            }
-            final venueName = venueMap['venue'] as String? ?? 'Miami Beach Venue';
-            final address = venueMap['address'] as String? ?? 'Miami Beach, FL 33139';
-            final lat = _toDouble(venueMap['geo_lat']) ?? 25.7907;
-            final lng = _toDouble(venueMap['geo_lng']) ?? -80.1300;
-
-            // Manejo seguro de imagen (puede ser Map o bool false)
-            // ignore: unused_local_variable
-            String? imageUrl;
-            final rawImage = ev['image'];
-            if (rawImage is Map<String, dynamic>) {
-              imageUrl = rawImage['url'] as String?;
-            }
-
-            // Mapeo inteligente de categorías de la API a categorías estándar de la app
-            String categoryName = 'Música & Cultura';
-            final cats = ev['categories'];
-            if (cats is List && cats.isNotEmpty && cats.first is Map) {
-              final rawCat = (cats.first['name'] as String? ?? '').toLowerCase();
-              if (rawCat.contains('art') || rawCat.contains('culture') || rawCat.contains('music') || rawCat.contains('jazz')) {
-                categoryName = 'Música & Cultura';
-              } else if (rawCat.contains('government') || rawCat.contains('meeting') || rawCat.contains('city')) {
-                categoryName = 'Gobierno & Ciudad';
-              } else if (rawCat.contains('senior') || rawCat.contains('programming') || rawCat.contains('community')) {
-                categoryName = 'Comunidad & Bienestar';
-              } else if (rawCat.contains('holiday') || rawCat.contains('festival')) {
-                categoryName = 'Festivales & Fiestas';
-              } else if (rawCat.contains('market') || rawCat.contains('food') || rawCat.contains('farmer')) {
-                categoryName = 'Mercados & Gastro';
-              } else {
-                categoryName = cats.first['name'] as String? ?? 'Música & Cultura';
-              }
-            }
-
-            // Enlace original
-            final url = ev['url'] as String? ?? 'https://events.miamibeachfl.gov/events/';
 
             // Fechas inicio y fin
             final startDateStr = ev['date_utc'] as String? ?? ev['start_date'] as String?;
@@ -142,6 +99,54 @@ class PublicApiEventsDatasource {
             if (startDateStr != null) {
               try {
                 final startTime = DateTime.parse(startDateStr);
+
+                // Filtrar estrictamente eventos pasados (anteriores al día de hoy)
+                if (startTime.isBefore(todayStart)) {
+                  continue;
+                }
+
+                seenIds.add(eventId);
+
+                final title = ev['title'] as String? ?? 'Evento Miami Beach';
+                final desc = ev['description'] as String? ?? ev['excerpt'] as String? ?? '';
+
+                // Determinar si es gratis
+                final cost = (ev['cost'] as String? ?? '').trim().toLowerCase();
+                final isFree = cost.isEmpty || cost == 'free' || cost == '0' || cost == '0.00' || cost == 'gratis';
+
+                // Manejo seguro de campos polimórficos: venue (puede ser Map o List)
+                Map<String, dynamic> venueMap = {};
+                final rawVenue = ev['venue'];
+                if (rawVenue is Map<String, dynamic>) {
+                  venueMap = rawVenue;
+                }
+                final venueName = venueMap['venue'] as String? ?? 'Miami Beach Venue';
+                final address = venueMap['address'] as String? ?? 'Miami Beach, FL 33139';
+                final lat = _toDouble(venueMap['geo_lat']) ?? 25.7907;
+                final lng = _toDouble(venueMap['geo_lng']) ?? -80.1300;
+
+                // Mapeo inteligente de categorías
+                String categoryName = 'Música & Cultura';
+                final cats = ev['categories'];
+                if (cats is List && cats.isNotEmpty && cats.first is Map) {
+                  final rawCat = (cats.first['name'] as String? ?? '').toLowerCase();
+                  if (rawCat.contains('art') || rawCat.contains('culture') || rawCat.contains('music') || rawCat.contains('jazz')) {
+                    categoryName = 'Música & Cultura';
+                  } else if (rawCat.contains('government') || rawCat.contains('meeting') || rawCat.contains('city')) {
+                    categoryName = 'Gobierno & Ciudad';
+                  } else if (rawCat.contains('senior') || rawCat.contains('programming') || rawCat.contains('community')) {
+                    categoryName = 'Comunidad & Bienestar';
+                  } else if (rawCat.contains('holiday') || rawCat.contains('festival')) {
+                    categoryName = 'Festivales & Fiestas';
+                  } else if (rawCat.contains('market') || rawCat.contains('food') || rawCat.contains('farmer')) {
+                    categoryName = 'Mercados & Gastro';
+                  } else {
+                    categoryName = cats.first['name'] as String? ?? 'Música & Cultura';
+                  }
+                }
+
+                // Enlace original
+                final url = ev['url'] as String? ?? 'https://events.miamibeachfl.gov/events/';
                 final endTime = endDateStr != null ? DateTime.parse(endDateStr) : null;
 
                 allFetched.add(Event(

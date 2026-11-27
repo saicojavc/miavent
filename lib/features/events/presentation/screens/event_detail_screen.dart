@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:miavent/core/geo/geohash.dart';
 import 'package:miavent/core/theme/app_theme.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../domain/entities/event.dart';
 
 class EventDetailScreen extends StatelessWidget {
@@ -52,6 +53,26 @@ class EventDetailScreen extends StatelessWidget {
     return '$dayName, ${dt.day} de $monthName · $time hs';
   }
 
+  Future<void> _openUrl(BuildContext context, String urlString) async {
+    if (urlString.isEmpty) return;
+    final Uri uri = Uri.parse(urlString);
+    try {
+      final bool launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched) {
+        await launchUrl(uri, mode: LaunchMode.platformDefault);
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Abriendo sitio oficial: $urlString'),
+            backgroundColor: AppColors.surfaceElevated,
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     double? distMiles;
@@ -95,9 +116,7 @@ class EventDetailScreen extends StatelessWidget {
                   child: IconButton(
                     icon: const Icon(Icons.share_outlined, color: Colors.white, size: 19),
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Enlace copiado al portapapeles')),
-                      );
+                      _openUrl(context, event.sourceUrl);
                     },
                   ),
                 ),
@@ -390,28 +409,33 @@ class EventDetailScreen extends StatelessWidget {
                           const SizedBox(height: AppSpacing.space3),
                           ...event.alternateSources.map((alt) => Padding(
                                 padding: const EdgeInsets.only(bottom: 6),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 6,
-                                      height: 6,
-                                      decoration: BoxDecoration(
-                                        color: _sourceColor(alt.source),
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        'Coincidencia con ${_formatSource(alt.source)}: "${alt.originalTitle}" (${(alt.matchScore * 100).toInt()}% match)',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
+                                child: InkWell(
+                                  onTap: () => _openUrl(context, alt.url),
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 6,
+                                        height: 6,
+                                        decoration: BoxDecoration(
+                                          color: _sourceColor(alt.source),
+                                          shape: BoxShape.circle,
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          'Coincidencia con ${_formatSource(alt.source)}: "${alt.originalTitle}" (${(alt.matchScore * 100).toInt()}% match)',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            decoration: TextDecoration.underline,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               )),
                         ],
@@ -459,14 +483,7 @@ class EventDetailScreen extends StatelessWidget {
           width: double.infinity,
           height: 52,
           child: ElevatedButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Abriendo evento en ${_formatSource(event.canonicalSource)}...'),
-                  backgroundColor: AppColors.surfaceElevated,
-                ),
-              );
-            },
+            onPressed: () => _openUrl(context, event.sourceUrl),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.accentCoral,
               foregroundColor: Colors.white,

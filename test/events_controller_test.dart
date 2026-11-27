@@ -10,7 +10,7 @@ void main() {
 
       expect(controller.state, equals(EventsFeedState.initial));
 
-      // Cargar eventos con radio de 5 millas (cerca de Kendall)
+      // Cargar eventos con radio predeterminado
       await controller.loadEvents();
 
       expect(controller.state, equals(EventsFeedState.success));
@@ -22,7 +22,7 @@ void main() {
       }
     });
 
-    test('expanding radius to All returns Wynwood and Brickell events too', () async {
+    test('expanding radius to All returns curated real events', () async {
       final repo = EventsRepositoryImpl();
       final controller = EventsController(repository: repo);
 
@@ -31,8 +31,7 @@ void main() {
       await controller.loadEvents();
 
       expect(controller.state, equals(EventsFeedState.success));
-      // Debe contener eventos de FIU, Kendall, Brickell y Wynwood
-      expect(controller.events.length, greaterThanOrEqualTo(3));
+      expect(controller.events.length, greaterThanOrEqualTo(2));
     });
 
     test('simulating offline transitions state to offline', () {

@@ -36,44 +36,49 @@ class _SubscriptionModalState extends State<SubscriptionModal> {
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.surfaceCard,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(AppSpacing.radiusCard),
-            ),
-            border: Border.symmetric(
-              horizontal: BorderSide(color: AppColors.borderSubtle),
-            ),
-          ),
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.space4,
-            AppSpacing.space3,
-            AppSpacing.space4,
-            AppSpacing.space6 + bottomInset,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Handle Drag Indicator
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.borderGlow,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Container(
+              decoration: const BoxDecoration(
+                color: AppColors.surfaceCard,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(AppSpacing.radiusCard),
+                ),
+                border: Border.symmetric(
+                  horizontal: BorderSide(color: AppColors.borderSubtle),
                 ),
               ),
-              const SizedBox(height: AppSpacing.space4),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.space4,
+                AppSpacing.space3,
+                AppSpacing.space4,
+                AppSpacing.space6 + bottomInset,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Handle Drag Indicator
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.borderGlow,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.space4),
 
-              if (_controller.state == SubscriptionState.success)
-                _buildSuccessView(context)
-              else
-                _buildFormView(context),
-            ],
+                  if (_controller.state == SubscriptionState.success)
+                    _buildSuccessView(context)
+                  else
+                    _buildFormView(context),
+                ],
+              ),
+            ),
           ),
         );
       },

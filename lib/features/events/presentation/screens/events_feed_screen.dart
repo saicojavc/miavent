@@ -49,28 +49,41 @@ class _EventsFeedScreenState extends State<EventsFeedScreen> {
         return Scaffold(
           backgroundColor: AppColors.background,
           body: SafeArea(
-            child: Column(
-              children: [
-                if (ctrl.state == EventsFeedState.offline)
-                  const OfflineBannerView(),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final screenWidth = constraints.maxWidth;
+                final isDesktop = screenWidth >= 1000;
+                final isTablet = screenWidth >= 600 && screenWidth < 1000;
 
-                // 1. CABECERA MODERNA CON MARCA Y ESTADO EN VIVO
-                _buildHeader(ctrl),
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1200),
+                    child: Column(
+                      children: [
+                        if (ctrl.state == EventsFeedState.offline)
+                          const OfflineBannerView(),
 
-                // 2. BARRA DE BÚSQUEDA INTERACTIVA
-                _buildSearchBar(ctrl),
+                        // 1. CABECERA MODERNA CON MARCA Y ESTADO EN VIVO
+                        _buildHeader(ctrl),
 
-                // 3. CHIPS DE CATEGORÍAS (Scroll horizontal)
-                _buildCategoryChips(ctrl),
+                        // 2. BARRA DE BÚSQUEDA INTERACTIVA
+                        _buildSearchBar(ctrl),
 
-                // 4. BANDA DE CONTROL DE RADIO Y PRECIO
-                _buildDistanceFilterBar(ctrl),
+                        // 3. CHIPS DE CATEGORÍAS (Scroll horizontal)
+                        _buildCategoryChips(ctrl),
 
-                // 5. FEED DE TARJETAS
-                Expanded(
-                  child: _buildBody(ctrl),
-                ),
-              ],
+                        // 4. BANDA DE CONTROL DE RADIO Y PRECIO
+                        _buildDistanceFilterBar(ctrl),
+
+                        // 5. FEED DE TARJETAS RESPONSIVO
+                        Expanded(
+                          child: _buildBody(ctrl, isDesktop, isTablet, screenWidth),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         );
@@ -208,7 +221,7 @@ class _EventsFeedScreenState extends State<EventsFeedScreen> {
                 onChanged: (val) => ctrl.setSearchQuery(val),
                 style: const TextStyle(color: Colors.white, fontSize: 14),
                 decoration: InputDecoration(
-                  hintText: 'Buscar mercados, tech, música...',
+                  hintText: 'Buscar mercados, cultura, festivales...',
                   hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
                   border: InputBorder.none,
                   isDense: true,
@@ -373,7 +386,7 @@ class _EventsFeedScreenState extends State<EventsFeedScreen> {
     );
   }
 
-  Widget _buildBody(EventsController ctrl) {
+  Widget _buildBody(EventsController ctrl, bool isDesktop, bool isTablet, double screenWidth) {
     switch (ctrl.state) {
       case EventsFeedState.initial:
       case EventsFeedState.loading:
@@ -396,35 +409,70 @@ class _EventsFeedScreenState extends State<EventsFeedScreen> {
           onRefresh: () => ctrl.loadEvents(),
           color: AppColors.accentCoral,
           backgroundColor: AppColors.surfaceCard,
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.space4,
-              0,
-              AppSpacing.space4,
-              AppSpacing.space6,
-            ),
-            itemCount: ctrl.events.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.space4),
-            itemBuilder: (context, index) {
-              final ev = ctrl.events[index];
-              return EventCard(
-                event: ev,
-                userLat: ctrl.userLatitude,
-                userLng: ctrl.userLongitude,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => EventDetailScreen(
-                        event: ev,
-                        userLat: ctrl.userLatitude,
-                        userLng: ctrl.userLongitude,
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
-          ),
+          child: (isDesktop || isTablet)
+              ? GridView.builder(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.space4,
+                    0,
+                    AppSpacing.space4,
+                    AppSpacing.space6,
+                  ),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: isDesktop ? 3 : 2,
+                    crossAxisSpacing: AppSpacing.space4,
+                    mainAxisSpacing: AppSpacing.space4,
+                    mainAxisExtent: 310,
+                  ),
+                  itemCount: ctrl.events.length,
+                  itemBuilder: (context, index) {
+                    final ev = ctrl.events[index];
+                    return EventCard(
+                      event: ev,
+                      userLat: ctrl.userLatitude,
+                      userLng: ctrl.userLongitude,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => EventDetailScreen(
+                              event: ev,
+                              userLat: ctrl.userLatitude,
+                              userLng: ctrl.userLongitude,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.space4,
+                    0,
+                    AppSpacing.space4,
+                    AppSpacing.space6,
+                  ),
+                  itemCount: ctrl.events.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.space4),
+                  itemBuilder: (context, index) {
+                    final ev = ctrl.events[index];
+                    return EventCard(
+                      event: ev,
+                      userLat: ctrl.userLatitude,
+                      userLng: ctrl.userLongitude,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => EventDetailScreen(
+                              event: ev,
+                              userLat: ctrl.userLatitude,
+                              userLng: ctrl.userLongitude,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
         );
     }
   }

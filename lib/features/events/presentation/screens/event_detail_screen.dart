@@ -107,136 +107,136 @@ class EventDetailScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 900),
-          child: CustomScrollView(
-            slivers: [
-              // 1. SLIVER APP BAR CON HERO BANNER
-              SliverAppBar(
-                expandedHeight: 240,
-                pinned: true,
-                backgroundColor: AppColors.surfaceCard,
-                elevation: 0,
-                leading: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: CircleAvatar(
-                    backgroundColor: const Color(0xAA0B0E14),
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ),
+      body: CustomScrollView(
+        slivers: [
+          // 1. SLIVER APP BAR CON HERO BANNER
+          SliverAppBar(
+            expandedHeight: 240,
+            pinned: true,
+            backgroundColor: AppColors.surfaceCard,
+            elevation: 0,
+            leading: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: CircleAvatar(
+                backgroundColor: const Color(0xAA0B0E14),
+                child: IconButton(
+                  icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+                  onPressed: () => Navigator.of(context).pop(),
                 ),
-                actions: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: CircleAvatar(
-                      backgroundColor: const Color(0xAA0B0E14),
-                      child: IconButton(
-                        icon: const Icon(Icons.share_outlined, color: Colors.white, size: 19),
-                        onPressed: () {
-                          _openUrl(context, event.sourceUrl, event.canonicalSource);
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [c1, c2],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                    ),
-                    child: Stack(
-                      children: [
-                        // Gradiente inferior oscuro para suavizar transición
-                        Positioned.fill(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  Colors.transparent,
-                                  AppColors.background.withValues(alpha: 0.8),
-                                  AppColors.background,
-                                ],
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        // Badges flotantes en el hero
-                        Positioned(
-                          left: AppSpacing.space4,
-                          bottom: AppSpacing.space4,
-                          child: Row(
-                            children: [
-                              if (event.isFree) ...[
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.badgeFreeBg,
-                                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                                    border: Border.all(color: AppColors.badgeFreeBorder),
-                                  ),
-                                  child: const Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(Icons.bolt, size: 13, color: AppColors.badgeFreeText),
-                                      SizedBox(width: 4),
-                                      Text(
-                                        '100% GRATIS',
-                                        style: TextStyle(
-                                          color: AppColors.badgeFreeText,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w900,
-                                          letterSpacing: 0.5,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.space2),
-                              ],
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xAA0B0E14),
-                                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                                  border: Border.all(color: const Color(0x33FFFFFF)),
-                                ),
-                                child: Text(
-                                  event.category.toUpperCase(),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.6,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+              ),
+            ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: CircleAvatar(
+                  backgroundColor: const Color(0xAA0B0E14),
+                  child: IconButton(
+                    icon: const Icon(Icons.share_outlined, color: Colors.white, size: 19),
+                    onPressed: () {
+                      _openUrl(context, event.sourceUrl, event.canonicalSource);
+                    },
                   ),
                 ),
               ),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [c1, c2],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    // Gradiente inferior oscuro para suavizar transición
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.transparent,
+                              AppColors.background.withValues(alpha: 0.8),
+                              AppColors.background,
+                            ],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
+                        ),
+                      ),
+                    ),
 
-              // 2. CONTENIDO PRINCIPAL RESPONSIVO
-              SliverToBoxAdapter(
+                    // Badges flotantes en el hero
+                    Positioned(
+                      left: AppSpacing.space4,
+                      bottom: AppSpacing.space4,
+                      child: Row(
+                        children: [
+                          if (event.isFree) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: AppColors.badgeFreeBg,
+                                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                                border: Border.all(color: AppColors.badgeFreeBorder),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.bolt, size: 13, color: AppColors.badgeFreeText),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    '100% GRATIS',
+                                    style: TextStyle(
+                                      color: AppColors.badgeFreeText,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.space2),
+                          ],
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: const Color(0xAA0B0E14),
+                              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                              border: Border.all(color: const Color(0x33FFFFFF)),
+                            ),
+                            child: Text(
+                              event.category.toUpperCase(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // 2. CONTENIDO PRINCIPAL CENTRADO Y RESPONSIVO
+          SliverToBoxAdapter(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 900),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.space4,
                     AppSpacing.space2,
                     AppSpacing.space4,
-                    100, // Espacio para el botón flotante inferior
+                    120, // Espacio amplio para el bottomSheet inferior
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -487,9 +487,9 @@ class EventDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
 
       // 3. BOTÓN FLOTANTE INFERIOR DE ACCIÓN DIRECTA CENTRADO RESPONSIVAMENTE

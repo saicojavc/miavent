@@ -37,8 +37,7 @@ class PublicApiEventsDatasource {
   }
 
   /// Consulta en tiempo real exclusivamente la API REST pública de Miami Beach (The Events Calendar / Tribe Events API)
-  /// con manejo seguro de campos polimórficos ("venue": {} o []; "image": {} o false),
-  /// soporte de paginación, rango de fechas, búsqueda, categorías y deduplicación por ID.
+  /// con mapeo inteligente de categorías, manejo seguro de campos polimórficos, paginación y deduplicación por ID.
   Future<List<Event>> fetchRealApiEvents({
     int page = 1,
     int limit = 50,
@@ -113,11 +112,24 @@ class PublicApiEventsDatasource {
               imageUrl = rawImage['url'] as String?;
             }
 
-            // Categorías
+            // Mapeo inteligente de categorías de la API a categorías estándar de la app
             String categoryName = 'Música & Cultura';
             final cats = ev['categories'];
             if (cats is List && cats.isNotEmpty && cats.first is Map) {
-              categoryName = cats.first['name'] as String? ?? categoryName;
+              final rawCat = (cats.first['name'] as String? ?? '').toLowerCase();
+              if (rawCat.contains('art') || rawCat.contains('culture') || rawCat.contains('music') || rawCat.contains('jazz')) {
+                categoryName = 'Música & Cultura';
+              } else if (rawCat.contains('government') || rawCat.contains('meeting') || rawCat.contains('city')) {
+                categoryName = 'Gobierno & Ciudad';
+              } else if (rawCat.contains('senior') || rawCat.contains('programming') || rawCat.contains('community')) {
+                categoryName = 'Comunidad & Bienestar';
+              } else if (rawCat.contains('holiday') || rawCat.contains('festival')) {
+                categoryName = 'Festivales & Fiestas';
+              } else if (rawCat.contains('market') || rawCat.contains('food') || rawCat.contains('farmer')) {
+                categoryName = 'Mercados & Gastro';
+              } else {
+                categoryName = cats.first['name'] as String? ?? 'Música & Cultura';
+              }
             }
 
             // Enlace original
@@ -186,7 +198,7 @@ class PublicApiEventsDatasource {
           isFree: true,
           canonicalSource: EventSource.manual,
           sourceUrl: 'https://events.miamibeachfl.gov/events/',
-          category: 'Salud & Bienestar',
+          category: 'Comunidad & Bienestar',
         ),
       ]);
     }

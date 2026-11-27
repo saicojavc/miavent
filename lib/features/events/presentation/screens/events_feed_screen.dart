@@ -20,10 +20,11 @@ class _EventsFeedScreenState extends State<EventsFeedScreen> {
 
   final List<Map<String, String>> _categories = const [
     {'label': '🔥 Todos', 'val': 'Todos'},
-    {'label': '🌱 Mercados & Gastro', 'val': 'Mercados & Gastro'},
-    {'label': '💻 Tecnología & IA', 'val': 'Tecnología & IA'},
-    {'label': '🚀 Startups & Redes', 'val': 'Startups & Redes'},
     {'label': '🎷 Música & Cultura', 'val': 'Música & Cultura'},
+    {'label': '🏛️ Gobierno & Ciudad', 'val': 'Gobierno & Ciudad'},
+    {'label': '👥 Comunidad & Bienestar', 'val': 'Comunidad & Bienestar'},
+    {'label': '🎉 Festivales & Fiestas', 'val': 'Festivales & Fiestas'},
+    {'label': '🌱 Mercados & Gastro', 'val': 'Mercados & Gastro'},
   ];
 
   @override

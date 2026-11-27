@@ -23,43 +23,7 @@ class MiaventApp extends StatelessWidget {
       title: 'Miavent · Eventos en Miami',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkMidnightTheme,
-      home: ResponsiveContainer(
-        child: EventsFeedScreen(controller: controller),
-      ),
-    );
-  }
-}
-
-/// Contenedor adaptativo: centra el contenido en Web/Desktop a ancho editorial moderno (max 600px)
-class ResponsiveContainer extends StatelessWidget {
-  final Widget child;
-
-  const ResponsiveContainer({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth > 600) {
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
-              child: Container(
-                decoration: const BoxDecoration(
-                  border: Border.symmetric(
-                    vertical: BorderSide(
-                      color: AppColors.borderSubtle,
-                      width: 1,
-                    ),
-                  ),
-                ),
-                child: child,
-              ),
-            ),
-          );
-        }
-        return child;
-      },
+      home: EventsFeedScreen(controller: controller),
     );
   }
 }

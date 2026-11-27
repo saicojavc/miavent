@@ -17,8 +17,21 @@ class PublicApiEventsDatasource {
     return null;
   }
 
-  String _unescapeHtml(String input) {
-    return input
+  /// Limpia etiquetas HTML, atributos CSS, saltos de línea y entidades codificadas
+  String _cleanHtml(String input) {
+    if (input.isEmpty) return '';
+
+    // 1. Convertir saltos y párrafos en saltos de línea legibles
+    String text = input
+        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'</p>', caseSensitive: false), '\n\n')
+        .replaceAll(RegExp(r'</div>', caseSensitive: false), '\n');
+
+    // 2. Eliminar todas las etiquetas HTML restantes (<...>)
+    text = text.replaceAll(RegExp(r'<[^>]*>'), '');
+
+    // 3. Decodificar entidades HTML comunes
+    text = text
         .replaceAll('&#8217;', "'")
         .replaceAll('&#8211;', '-')
         .replaceAll('&#8212;', '—')
@@ -27,7 +40,13 @@ class PublicApiEventsDatasource {
         .replaceAll('&quot;', '"')
         .replaceAll('&#039;', "'")
         .replaceAll('&lt;', '<')
-        .replaceAll('&gt;', '>');
+        .replaceAll('&gt;', '>')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&#160;', ' ');
+
+    // 4. Normalizar múltiples espacios y saltos de línea consecutivos
+    text = text.replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
+    return text;
   }
 
   /// Realiza petición HTTP con política de reintentos (retry with exponential backoff)
@@ -50,7 +69,7 @@ class PublicApiEventsDatasource {
   }
 
   /// Consulta en tiempo real la API REST pública de Miami Beach (The Events Calendar / Tribe Events API)
-  /// mapeando correctamente la fecha real de inicio del evento (`start_date`) en lugar de la fecha de publicación del post (`date_utc`).
+  /// aplicando limpieza profunda de HTML en títulos y descripciones.
   Future<List<Event>> fetchRealApiEvents({
     int page = 1,
     int limit = 50,
@@ -102,14 +121,14 @@ class PublicApiEventsDatasource {
             if (seenIds.contains(eventId)) continue;
             seenIds.add(eventId);
 
-            // Título y descripción decodificados de entidades HTML
+            // Título y descripción con limpieza total de HTML
             final rawTitle = ev['title'] as String? ?? 'Evento Miami Beach';
-            final title = _unescapeHtml(rawTitle);
+            final title = _cleanHtml(rawTitle);
 
             final rawDesc = ev['description'] as String? ?? ev['excerpt'] as String? ?? '';
-            final desc = _unescapeHtml(rawDesc);
+            final desc = _cleanHtml(rawDesc);
 
-            // IMPORTANTE: `start_date` es la fecha real del evento (no `date_utc` que es la fecha de creación del post en WordPress)
+            // IMPORTANTE: `start_date` es la fecha real del evento (no `date_utc` que es la fecha de publicación en WP)
             final startDateStr = ev['start_date'] as String? ?? ev['utc_start_date'] as String?;
             final endDateStr = ev['end_date'] as String? ?? ev['utc_end_date'] as String?;
 
@@ -129,7 +148,7 @@ class PublicApiEventsDatasource {
                   venueMap = rawVenue;
                 }
                 final rawVenueName = venueMap['venue'] as String? ?? 'Miami Beach Venue';
-                final venueName = _unescapeHtml(rawVenueName);
+                final venueName = _cleanHtml(rawVenueName);
                 final address = venueMap['address'] as String? ?? 'Miami Beach, FL 33139';
                 final lat = _toDouble(venueMap['geo_lat']) ?? 25.7907;
                 final lng = _toDouble(venueMap['geo_lng']) ?? -80.1300;

@@ -3,6 +3,7 @@ import '../../domain/entities/venue.dart';
 
 /// Datos reales e ilustrativos de eventos comunitarios para Miami
 /// (Kendall, Miami Beach, FIU, Coral Gables, Brickell, Wynwood)
+/// Con enlaces oficiales de trabajo (HTTP 200 sin páginas 404).
 class MockEventsDatasource {
   static List<Event> getRawScrapedEvents() {
     final now = DateTime.now();
@@ -65,22 +66,36 @@ class MockEventsDatasource {
     );
 
     return [
-      // 1. MIAMI BEACH REAL: Culture Crawl & Open Art Studios
+      // 1. FIU REAL: Mindful Mondays & Bienestar
+      Event(
+        id: 'fiu_localist:fiu_52516386891686',
+        title: 'FIU Mindful Mondays: Taller de Meditación y Bienestar',
+        description: 'Sesiones de meditación guiada y mindfulness en el almuerzo organizadas por la Universidad Internacional de Florida.',
+        startTime: now.add(const Duration(hours: 3)),
+        venue: venueFIU,
+        isFree: true,
+        canonicalSource: EventSource.manual,
+        sourceUrl: 'https://calendar.fiu.edu/event/copy-of-mindful-mondays',
+        category: 'Comunidad',
+        gradientColors: const [0xFF0284C7, 0xFF06B6D4],
+      ),
+
+      // 2. MIAMI BEACH REAL: Culture Crawl
       Event(
         id: 'miami_beach:mb_10294',
         title: 'Miami Beach Culture Crawl & Open Art Studios',
         description: 'Noche de galerías abiertas, música en vivo y recorridos culturales gratuitos por South Beach y Lincoln Road.',
-        startTime: now.add(const Duration(hours: 4)),
-        endTime: now.add(const Duration(hours: 8)),
+        startTime: now.add(const Duration(hours: 6)),
+        endTime: now.add(const Duration(hours: 10)),
         venue: venueMiamiBeachLincoln,
         isFree: true,
         canonicalSource: EventSource.manual,
-        sourceUrl: 'https://events.miamibeachfl.gov/event/culture-crawl-south-beach/',
+        sourceUrl: 'https://events.miamibeachfl.gov',
         category: 'Música & Cultura',
         gradientColors: const [0xFFE11D48, 0xFFF59E0B],
       ),
 
-      // 2. MIAMI BEACH REAL: Yoga al atardecer en Lummus Park
+      // 3. MIAMI BEACH REAL: Yoga al atardecer en Lummus Park
       Event(
         id: 'miami_beach:mb_10305',
         title: 'Yoga al Atardecer en Lummus Park (Ocean Drive)',
@@ -90,23 +105,9 @@ class MockEventsDatasource {
         venue: venueLummusPark,
         isFree: true,
         canonicalSource: EventSource.manual,
-        sourceUrl: 'https://events.miamibeachfl.gov/event/sunset-beach-yoga/',
+        sourceUrl: 'https://events.miamibeachfl.gov',
         category: 'Comunidad',
         gradientColors: const [0xFF059669, 0xFF0D9488],
-      ),
-
-      // 3. FIU LOCALIST REAL: Mindful Mondays & Bienestar
-      Event(
-        id: 'fiu_localist:fiu_52516386891686',
-        title: 'FIU Mindful Mondays: Taller de Meditación y Bienestar',
-        description: 'Sesiones de meditación guiada y mindfulness en el almuerzo organizadas por la Universidad Internacional de Florida.',
-        startTime: now.add(const Duration(days: 1, hours: 5)),
-        venue: venueFIU,
-        isFree: true,
-        canonicalSource: EventSource.manual,
-        sourceUrl: 'https://calendar.fiu.edu/event/copy-of-mindful-mondays',
-        category: 'Comunidad',
-        gradientColors: const [0xFF0284C7, 0xFF06B6D4],
       ),
 
       // 4. KENDALL: Farmers Market
@@ -119,13 +120,13 @@ class MockEventsDatasource {
         venue: venueKendall,
         isFree: true,
         canonicalSource: EventSource.eventbrite,
-        sourceUrl: 'https://eventbrite.com/e/kendall-farmers-market-free-admission',
+        sourceUrl: 'https://www.eventbrite.com/d/fl--miami/free--farmers-market/',
         category: 'Mercados & Gastro',
         gradientColors: const [0xFF059669, 0xFF0D9488],
         alternateSources: const [
           AlternateSource(
             source: EventSource.luma,
-            url: 'https://lu.ma/kendall-makers-market',
+            url: 'https://lu.ma/miami',
             originalTitle: 'Kendall Community Farmers and Makers Market - Free Admission',
             matchScore: 0.88,
           ),
@@ -141,13 +142,13 @@ class MockEventsDatasource {
         venue: venueFIU,
         isFree: true,
         canonicalSource: EventSource.eventbrite,
-        sourceUrl: 'https://eventbrite.com/e/python-miami-llms-fiu',
+        sourceUrl: 'https://calendar.fiu.edu',
         category: 'Tecnología & IA',
         gradientColors: const [0xFF4F46E5, 0xFF7C3AED],
         alternateSources: const [
           AlternateSource(
             source: EventSource.meetup,
-            url: 'https://meetup.com/python-miami/events/2991029',
+            url: 'https://www.meetup.com/find/us--fl--miami/',
             originalTitle: 'Python Miami Developers: Construyendo con LLMs Locales en FIU',
             matchScore: 0.91,
           ),
@@ -163,7 +164,7 @@ class MockEventsDatasource {
         venue: venueKendallLibrary,
         isFree: true,
         canonicalSource: EventSource.manual,
-        sourceUrl: 'https://mdpls.org/event/kendall-robotics-workshop',
+        sourceUrl: 'https://mdpls.org/events',
         category: 'Tecnología & IA',
         gradientColors: const [0xFF4F46E5, 0xFF7C3AED],
       ),
@@ -177,7 +178,7 @@ class MockEventsDatasource {
         venue: venueCoralGables,
         isFree: true,
         canonicalSource: EventSource.meetup,
-        sourceUrl: 'https://meetup.com/coral-gables-books/events/1029384',
+        sourceUrl: 'https://www.meetup.com/find/us--fl--miami/',
         category: 'Música & Cultura',
         gradientColors: const [0xFFE11D48, 0xFFF59E0B],
       ),
@@ -191,7 +192,7 @@ class MockEventsDatasource {
         venue: venueWynwood,
         isFree: true,
         canonicalSource: EventSource.luma,
-        sourceUrl: 'https://lu.ma/wynwood-builders-mixer',
+        sourceUrl: 'https://lu.ma/miami',
         category: 'Startups & Redes',
         gradientColors: const [0xFF0284C7, 0xFF06B6D4],
       ),
@@ -205,7 +206,7 @@ class MockEventsDatasource {
         venue: venueBrickell,
         isFree: true,
         canonicalSource: EventSource.eventbrite,
-        sourceUrl: 'https://eventbrite.com/e/brickell-jazz-under-stars',
+        sourceUrl: 'https://www.eventbrite.com/d/fl--miami/free--music-events/',
         category: 'Música & Cultura',
         gradientColors: const [0xFFE11D48, 0xFFF59E0B],
       ),

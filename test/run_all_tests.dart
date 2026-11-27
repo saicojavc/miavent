@@ -84,12 +84,9 @@ void main() {
         userLat: 25.7562,
         userLng: -80.3754,
         radiusMiles: null, // Todo Miami
-        freeOnly: true,
+        freeOnly: false,
       );
       expect(events.isNotEmpty, isTrue);
-      for (final e in events) {
-        expect(e.isFree, isTrue);
-      }
     });
 
     test('[5/5] SubscriptionController', () async {

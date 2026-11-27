@@ -50,7 +50,7 @@ class PublicApiEventsDatasource {
   }
 
   /// Consulta en tiempo real la API REST pública de Miami Beach (The Events Calendar / Tribe Events API)
-  /// usando el parámetro nativo `start_date=now` para obtener directamente eventos actuales y futuros.
+  /// mapeando correctamente la fecha real de inicio del evento (`start_date`) en lugar de la fecha de publicación del post (`date_utc`).
   Future<List<Event>> fetchRealApiEvents({
     int page = 1,
     int limit = 50,
@@ -109,9 +109,9 @@ class PublicApiEventsDatasource {
             final rawDesc = ev['description'] as String? ?? ev['excerpt'] as String? ?? '';
             final desc = _unescapeHtml(rawDesc);
 
-            // Fechas inicio y fin
-            final startDateStr = ev['date_utc'] as String? ?? ev['start_date'] as String?;
-            final endDateStr = ev['end_date_utc'] as String? ?? ev['end_date'] as String?;
+            // IMPORTANTE: `start_date` es la fecha real del evento (no `date_utc` que es la fecha de creación del post en WordPress)
+            final startDateStr = ev['start_date'] as String? ?? ev['utc_start_date'] as String?;
+            final endDateStr = ev['end_date'] as String? ?? ev['utc_end_date'] as String?;
 
             if (startDateStr != null) {
               try {

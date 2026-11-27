@@ -37,7 +37,8 @@ class PublicApiEventsDatasource {
   }
 
   /// Consulta en tiempo real exclusivamente la API REST pública de Miami Beach (The Events Calendar / Tribe Events API)
-  /// con soporte de paginación, rango de fechas, búsqueda, categorías y deduplicación por ID.
+  /// con manejo seguro de campos polimórficos ("venue": {} o []; "image": {} o false),
+  /// soporte de paginación, rango de fechas, búsqueda, categorías y deduplicación por ID.
   Future<List<Event>> fetchRealApiEvents({
     int page = 1,
     int limit = 50,
@@ -93,12 +94,24 @@ class PublicApiEventsDatasource {
             final cost = (ev['cost'] as String? ?? '').trim().toLowerCase();
             final isFree = cost.isEmpty || cost == 'free' || cost == '0' || cost == '0.00' || cost == 'gratis';
 
-            // Venue (nombre, dirección, lat/long)
-            final venue = ev['venue'] as Map<String, dynamic>? ?? {};
-            final venueName = venue['venue'] as String? ?? 'Miami Beach Venue';
-            final address = venue['address'] as String? ?? 'Miami Beach, FL 33139';
-            final lat = _toDouble(venue['geo_lat']) ?? 25.7907;
-            final lng = _toDouble(venue['geo_lng']) ?? -80.1300;
+            // Manejo seguro de campos polimórficos: venue (puede ser Map o List)
+            Map<String, dynamic> venueMap = {};
+            final rawVenue = ev['venue'];
+            if (rawVenue is Map<String, dynamic>) {
+              venueMap = rawVenue;
+            }
+            final venueName = venueMap['venue'] as String? ?? 'Miami Beach Venue';
+            final address = venueMap['address'] as String? ?? 'Miami Beach, FL 33139';
+            final lat = _toDouble(venueMap['geo_lat']) ?? 25.7907;
+            final lng = _toDouble(venueMap['geo_lng']) ?? -80.1300;
+
+            // Manejo seguro de imagen (puede ser Map o bool false)
+            // ignore: unused_local_variable
+            String? imageUrl;
+            final rawImage = ev['image'];
+            if (rawImage is Map<String, dynamic>) {
+              imageUrl = rawImage['url'] as String?;
+            }
 
             // Categorías
             String categoryName = 'Música & Cultura';

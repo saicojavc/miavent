@@ -42,6 +42,19 @@ class EventDetailScreen extends StatelessWidget {
     }
   }
 
+  String _fallbackUrlForSource(EventSource source) {
+    switch (source) {
+      case EventSource.eventbrite:
+        return 'https://www.eventbrite.com/d/fl--miami/free--events/';
+      case EventSource.luma:
+        return 'https://lu.ma/miami';
+      case EventSource.meetup:
+        return 'https://www.meetup.com/find/us--fl--miami/';
+      case EventSource.manual:
+        return 'https://events.miamibeachfl.gov/events/';
+    }
+  }
+
   String _formatFullDate(DateTime dt) {
     const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
     const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -53,19 +66,23 @@ class EventDetailScreen extends StatelessWidget {
     return '$dayName, ${dt.day} de $monthName · $time hs';
   }
 
-  Future<void> _openUrl(BuildContext context, String urlString) async {
-    if (urlString.isEmpty) return;
-    final Uri uri = Uri.parse(urlString);
+  Future<void> _openUrl(BuildContext context, String urlString, [EventSource? source]) async {
+    final targetUrl = urlString.isNotEmpty
+        ? urlString
+        : (source != null ? _fallbackUrlForSource(source) : 'https://events.miamibeachfl.gov/events/');
+
+    final Uri uri = Uri.parse(targetUrl);
     try {
       final bool launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!launched) {
-        await launchUrl(uri, mode: LaunchMode.platformDefault);
+        final fallbackUri = Uri.parse(source != null ? _fallbackUrlForSource(source) : 'https://events.miamibeachfl.gov/events/');
+        await launchUrl(fallbackUri, mode: LaunchMode.externalApplication);
       }
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Abriendo sitio oficial: $urlString'),
+            content: Text('Abriendo fuente oficial: $targetUrl'),
             backgroundColor: AppColors.surfaceElevated,
           ),
         );
@@ -116,7 +133,7 @@ class EventDetailScreen extends StatelessWidget {
                   child: IconButton(
                     icon: const Icon(Icons.share_outlined, color: Colors.white, size: 19),
                     onPressed: () {
-                      _openUrl(context, event.sourceUrl);
+                      _openUrl(context, event.sourceUrl, event.canonicalSource);
                     },
                   ),
                 ),
@@ -410,7 +427,7 @@ class EventDetailScreen extends StatelessWidget {
                           ...event.alternateSources.map((alt) => Padding(
                                 padding: const EdgeInsets.only(bottom: 6),
                                 child: InkWell(
-                                  onTap: () => _openUrl(context, alt.url),
+                                  onTap: () => _openUrl(context, alt.url, alt.source),
                                   borderRadius: BorderRadius.circular(4),
                                   child: Row(
                                     children: [
@@ -483,7 +500,7 @@ class EventDetailScreen extends StatelessWidget {
           width: double.infinity,
           height: 52,
           child: ElevatedButton(
-            onPressed: () => _openUrl(context, event.sourceUrl),
+            onPressed: () => _openUrl(context, event.sourceUrl, event.canonicalSource),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.accentCoral,
               foregroundColor: Colors.white,
